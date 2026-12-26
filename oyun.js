@@ -61,10 +61,11 @@ const SOZ = {
 const $ = id => document.getElementById(id);
 const hepsi = (s, f) => document.querySelectorAll(s).forEach(f);
 const ANAHTAR = 'maymun-v1';
-const bos = {ad:'', muz:0, hedef:3, hedefGun:'', haftaHedef:15, etiket:'ders', sure:25, ozel:0, cicek:'lale', seanslar:[], kus:null, aktif:null, deneme:false,
+const bos = {ad:'', muz:0, hedef:3, hedefGun:'', haftaHedef:15, etiket:'ders', sure:25, ozel:0, cicek:'lale', seanslar:[], kus:null, aktif:null,
   bahce:null, no:1, acik:[], aks:[], takili:[], yerler:['oda'], yer:'oda', sinavlar:[], sulanacak:null, kurk:'kahve', goz:'kahve', hali:'yesil', rabia:0, kirpik:false, okul:{cift:null, grup:null, aktif:null, sahip:[], dolap:[]}, odaAcik:[], esya:[], koy:{duvar:[], perde:null, dolap:null, yer:null}, bv:0, album:[], bahceAy:''};
 let s = {...bos};
 try { s = {...bos, ...JSON.parse(localStorage.getItem(ANAHTAR) || '{}')}; } catch (e) {}
+delete s.deneme; // eski sürümün deneme modu
 const kaydet = () => { try { localStorage.setItem(ANAHTAR, JSON.stringify(s)); } catch (e) {} };
 const gun = (d = new Date()) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 const tarih = g => { const [y, a, b] = g.split('-').map(Number); return new Date(y, a - 1, b); };
@@ -97,7 +98,7 @@ const saat = sn => { sn = Math.max(0, Math.ceil(sn)); const h = Math.floor(sn / 
 const adi = () => s.ad || 'Maymun';
 const kucuk = t => t.toLocaleLowerCase('tr');
 const seciliDk = () => s.ozel || s.sure;
-const carpan = () => s.deneme ? 1000 : 60000;
+const DAKIKA = 60000;
 const cicekAcik = k => !CICEK[k][1] || s.acik.includes(k);
 const esyaAd = t => (CICEK[t] || SUS[t])[0];
 const el = (ad, ozellik = {}, ...cocuk) => { const e = Object.assign(document.createElement(ad), ozellik); e.append(...cocuk); return e; };
@@ -168,9 +169,9 @@ function sinavEsya(masa) {
 
 /* Doğum günü ve yıl dönümü: süsler odaya o gün kendiliğinden gelir */
 const SAPKALI = ['dur','sevil','kus','sevin','sst','sula','calis','calis-bak','kitap','dil','gidik','keman'];
-let kutlama = '', denemeKutla = '';
+let kutlama = '';
 function kutla() {
-  const bugun = gun().slice(5), yeni = denemeKutla || (s.rabia === 2 && Object.keys(OZEL_GUN).find(k => OZEL_GUN[k][0] === bugun)) || '';
+  const bugun = gun().slice(5), yeni = (s.rabia === 2 && Object.keys(OZEL_GUN).find(k => OZEL_GUN[k][0] === bugun)) || '';
   if (yeni !== kutlama) { kutlama = yeni; poz = ''; }
   const k = $('kutla'); k.hidden = !kutlama || !['ev','molabitti','bitti'].includes(durum); if (k.hidden || k.dataset.k === kutlama) return; k.dataset.k = kutlama;
   const g = (ad, x, y, w, cls = '') => { const i = resimE('g-' + ad, cls); i.style.cssText = `left:${x}%;top:${y}%;width:${w}%`; return i; };
@@ -272,7 +273,7 @@ const ekranBirak = () => { try { kilit && kilit.release(); } catch (e) {} kilit 
 
 $('basla').onclick = () => {
   sesAc(); ucusBitir(); const dk = seciliDk(), t = Date.now();
-  s.aktif = {bas:t, son:t + dk * carpan(), dk, etiket:s.etiket, cicek:dk >= KURAL.cicekDk ? s.cicek : null, hak:1, gorulme:t, deneme:s.deneme};
+  s.aktif = {bas:t, son:t + dk * DAKIKA, dk, etiket:s.etiket, cicek:dk >= KURAL.cicekDk ? s.cicek : null, hak:1, gorulme:t};
   kaydet(); ekranAcik(); goster('calis'); tik();
 };
 let asama = -1;
@@ -280,7 +281,7 @@ function tik() {
   const a = s.aktif, t = Date.now();
   if (a && (durum === 'calis' || durum === 'emin') && !document.hidden) {
     a.gorulme = t; if (t % 5000 < 260) kaydet();
-    const kalan = (a.son - t) / 1000, oran = Math.max(0, Math.min(1, 1 - (a.son - t) / (a.dk * (a.deneme ? 1000 : 60000))));
+    const kalan = (a.son - t) / 1000, oran = Math.max(0, Math.min(1, 1 - (a.son - t) / (a.dk * DAKIKA)));
     $('sure').textContent = saat(kalan); document.title = saat(kalan) + ' ' + adi(); $('cBar').style.width = oran * 100 + '%';
     $('neYapiyor').textContent = a.cicek ? CICEK[a.cicek][0] + ' büyüyor' : ETIKET.find(e => e[0] === a.etiket)[1];
     saksi(a.cicek ? Math.min(2, Math.floor(oran * 3)) : null);
@@ -338,7 +339,7 @@ $('telefon').onclick = () => { const a = s.aktif; a.hak = 0; a.son += Date.now()
 $('dagildim').onclick = yarida;
 
 /* Mola */
-const molayaCik = () => { sesAc(); molaBas = Date.now(); molaSon = molaBas + molaDk * carpan(); molaDk = 0; durum = 'mola'; git('oda'); tik(); };
+const molayaCik = () => { sesAc(); molaBas = Date.now(); molaSon = molaBas + molaDk * DAKIKA; molaDk = 0; durum = 'mola'; git('oda'); tik(); };
 const evDon = () => { ucusBitir(); molaDk = 0; document.title = 'Maymunlu odak sayacı'; goster('ev'); };
 $('molaBtn').onclick = $('bMola').onclick = molayaCik;
 $('atla').onclick = $('molaBit').onclick = $('yeni').onclick = evDon;
@@ -352,7 +353,7 @@ const nCiz = () => {
   $('nBaslik').textContent = nTur === 'keman' ? adi() + ' sana keman çalsın' : 'Biraz nefes alalım';
 };
 $('nefesBtn').onclick = () => { ucusBitir(); nCiz(); goster('nefes'); };
-$('nBasla').onclick = () => { sesAc(); ekranAcik(); nBas = Date.now(); nSon = nBas + nDk * (nTur === 'keman' ? 60000 : carpan()); goster('nefeste'); if (nTur === 'keman') kemanDur = kemanCal(ses, ad => { $('nYazi').textContent = ad; }); const h = $('halka'); h.style.animation = 'none'; void h.offsetWidth; h.style.animation = ''; h.style.animationPlayState = 'running'; tik(); };
+$('nBasla').onclick = () => { sesAc(); ekranAcik(); nBas = Date.now(); nSon = nBas + nDk * DAKIKA; goster('nefeste'); if (nTur === 'keman') kemanDur = kemanCal(ses, ad => { $('nYazi').textContent = ad; }); const h = $('halka'); h.style.animation = 'none'; void h.offsetWidth; h.style.animation = ''; h.style.animationPlayState = 'running'; tik(); };
 const kemanSus = () => { if (kemanDur) kemanDur(); kemanDur = null; };
 const nefesBitti = () => { ekranBirak(); if (nTur === 'nefes') zil([523, 659]); kemanSus(); goster('ev'); balon('İyi geldi', 2600); };
 $('nKapat').onclick = $('nBitir').onclick = () => { ekranBirak(); kemanSus(); goster('ev'); };
@@ -519,10 +520,8 @@ function foto(esya, sayfa) {
 function albumCiz() {
   const kart = (ay, esya, alt) => { const say = Math.max(1, Math.ceil(Math.max(0, ...esya.map(e => e.yer)) / N)), n = esya.filter(e => CICEK[e.tur]).length; return el('figure', {}, ...Array.from({length:say}, (_, i) => foto(esya, i)), el('figcaption', {}, el('b', {textContent:ayAdi(ay) + ' ' + ay.slice(0, 4)}), el('small', {textContent:n + ' çiçek' + (alt || '')}))); };
   $('fotolar').replaceChildren(kart(s.bahceAy, s.bahce.filter(e => e.yer), ', devam ediyor'), ...[...s.album].reverse().map(a => kart(a.ay, a.esya)));
-  $('ayDene').hidden = !s.deneme;
 }
 $('albumBtn').onclick = () => { albumCiz(); $('albumD').showModal(); $('albumD').scrollTop = 0; }; $('albumKapat').onclick = () => $('albumD').close();
-$('ayDene').onclick = () => { ayBitir(); bNo = 0; albumCiz(); bahceAc(); };
 $('bOnce').onclick = () => { bNo--; bahce(); }; $('bSonra').onclick = () => { bNo++; bahce(); };
 
 /* =====================================================================
@@ -536,7 +535,6 @@ function urun(ad, fiyat, gorsel, durumu, tikla) {
 const gor = (c, cls = '') => el('div', {className:'gor ' + cls}, c);
 const ode = f => { if (s.muz < f) return false; s.muz -= f; sesAc(); zil([880, 1175]); return true; };
 function market() {
-  hepsi('.denemeB', e => { e.hidden = !s.deneme; });
   $('rCicek').replaceChildren(...Object.entries(CICEK).filter(([, v]) => v[1]).map(([k, v]) => urun(v[0], v[1], gor(resimE(k)), s.acik.includes(k) ? ['Açıldı', 'var', 1] : null, () => { if (ode(v[1])) { s.acik.push(k); s.cicek = k; kaydet(); market(); } })));
   $('rSus').replaceChildren(...Object.entries(SUS).map(([k, v]) => urun(v[0], v[1], gor(resimE(k)), null, () => { if (ode(v[1])) { elde = yeniEsya({tur:k}).id; kaydet(); git('bahce'); } })));
   $('rAks').replaceChildren(...Object.entries(AKS).filter(([k]) => !OZEL.includes(k) || s.rabia === 2).map(([k, v]) => { const t = el('div'); t.innerHTML = `<svg viewBox="420 -90 1230 1310" aria-hidden="true"><image class="${k === 'doktor' ? 'dr' : 'dm'}" href="assets/${k === 'doktor' ? 'dur-dr' : 'dur'}.webp" x="230" y="60" width="1600" height="1920"/><g transform="scale(1.06)">${k === 'doktor' ? '' : AKSC[k]}</g></svg>`; const sahip = !v[1] || s.aks.includes(k), tak = s.takili.includes(k);
@@ -549,9 +547,6 @@ function market() {
   $('rYer').replaceChildren(...Object.entries(YER).map(([k, v]) => { const sahip = s.yerler.includes(k), on = s.yer === k; return urun(v[0], v[1], gor(resimE('ark-' + k, 'yerF')), sahip ? [on ? 'Buradasın' : 'Buraya geç', on ? 'acik' : 'var', on] : null, () => { if (!sahip) { if (!ode(v[1])) return; s.yerler.push(k); } s.yer = k; kaydet(); market(); }); }));
   sayilar();
 }
-$('denDogum').onclick = () => { denemeKutla = denemeKutla === 'dogum' ? '' : 'dogum'; git('oda'); goster('ev'); if (denemeKutla) balon(OZEL_GUN.dogum[1], 4000); };
-$('denYil').onclick = () => { denemeKutla = denemeKutla === 'yildonum' ? '' : 'yildonum'; git('oda'); goster('ev'); if (denemeKutla) balon(OZEL_GUN.yildonum[1], 4000); };
-$('hediye').onclick = () => { s.muz += 100; kaydet(); market(); };
 
 /* =====================================================================
    10) KARNE
@@ -590,21 +585,21 @@ function renkler() {
   [['kurkler', KURK, 'kurk'], ['gozler', GOZ, 'goz']].forEach(([kutu, l, alan]) => $(kutu).replaceChildren(...Object.entries(l).map(([k, v]) => { const b = el('button', {type:'button', title:v[0], onclick:() => { s[alan] = k; kaydet(); renkler(); onizle(); poz = ''; rahat(); hazirla(); }}); b.style.background = v[1]; b.setAttribute('aria-label', v[0]); b.setAttribute('aria-pressed', s[alan] === k); return b; })));
   $('gHedef').textContent = s.hedef + ' saat';
 }
-function ayarAc() { $('adGir').value = s.ad; $('deneme').checked = s.deneme; $('kirpik').checked = s.kirpik; renkler(); onizle(); $('ayarD').showModal(); $('ayarD').scrollTop = 0; }
+function ayarAc() { $('adGir').value = s.ad; $('kirpik').checked = s.kirpik; renkler(); onizle(); $('ayarD').showModal(); $('ayarD').scrollTop = 0; }
 $('gAz').onclick = () => { s.hedef = Math.max(1, s.hedef - 1); renkler(); }; $('gCok').onclick = () => { s.hedef = Math.min(12, s.hedef + 1); renkler(); };
 $('ayarBtn').onclick = ayarAc;
 $('kirpik').onchange = e => { s.kirpik = e.target.checked; kaydet(); onizle(); poz = ''; rahat(); hazirla(); };
-$('ayarD').addEventListener('close', () => { s.ad = $('adGir').value.trim(); s.deneme = $('deneme').checked; const kodY = $('kodGir').value; $('kodGir').value = ''; if (kodY) setTimeout(() => kodBak(kodY), 50); kaydet(); sayilar(); if (durum === 'ev') ev(); });
+$('ayarD').addEventListener('close', () => { s.ad = $('adGir').value.trim(); const kodY = $('kodGir').value; $('kodGir').value = ''; if (kodY) setTimeout(() => kodBak(kodY), 50); kaydet(); sayilar(); if (durum === 'ev') ev(); });
 
 $('bArka').innerHTML = ARKA.bahce();
 kaydet();
 $('sinavPul').onclick = () => git('karne');
-const kodBak = v => { if (v.trim().toLocaleLowerCase('tr').replace(/ı/g, 'i') !== HEDIYE_KOD || (s.rabia && !s.deneme)) return; s.rabia = 1; s.takili = s.takili.filter(k => !OZEL.includes(k)); kaydet(); if (durum === 'ev') goster('ev'); balon('Sana bir hediye geldi!', 3000); };
+const kodBak = v => { if (v.trim().toLocaleLowerCase('tr').replace(/ı/g, 'i') !== HEDIYE_KOD || s.rabia) return; s.rabia = 1; s.takili = s.takili.filter(k => !OZEL.includes(k)); kaydet(); if (durum === 'ev') goster('ev'); balon('Sana bir hediye geldi!', 3000); };
 $('hediyeK').onclick = () => { $('hNot').textContent = HEDIYE_NOT; $('hediyeD').className = ''; $('hediyeD').showModal(); sesAc(); setTimeout(() => { $('hediyeD').className = 'acik'; zil([523, 659, 784, 1047, 1319]); }, 900); };
 $('hTak').onclick = () => $('hediyeD').close();
 $('hediyeD').addEventListener('close', () => { s.rabia = 2; s.kirpik = true; OZEL.forEach(k => { if (!s.takili.includes(k)) s.takili.push(k); }); sinavYukle(); kaydet(); hazirla(); goster('ev'); poz = ''; pozla('sevin', 'mutlu'); birazdan(2600); });
 if (/^#rabia$/i.test(location.hash)) { if (!s.rabia) { s.rabia = 1; kaydet(); } history.replaceState(null, '', location.pathname); }
-window.OYUN = {s, $, el, hepsi, KURAL, CICEK, KURK, SURE, ETIKET, YERLER, N, kaydet, gun, tarih, guzelGun, ayAdi, buAy, yazSure, saat, kucuk, adi, poziAl, ekim, katman, yukle, carpan, resimE, bGorsel, boyu, yeniEsya, git, zil, sesAc, titre, ekranAcik, ekranBirak, ode, sayilar, cicekAcik, ev};
+window.OYUN = {s, $, el, hepsi, KURAL, CICEK, KURK, SURE, ETIKET, YERLER, N, kaydet, gun, tarih, guzelGun, ayAdi, buAy, yazSure, saat, kucuk, adi, poziAl, ekim, katman, yukle, DAKIKA, resimE, bGorsel, boyu, yeniEsya, git, zil, sesAc, titre, ekranAcik, ekranBirak, ode, sayilar, cicekAcik, ev};
 if (s.aktif) { durum = 'calis'; git('oda'); donus(s.aktif.gorulme); } else { durum = s.hedefGun === gun() ? 'ev' : 'hedef'; git('oda'); }
 hazirla();
 }

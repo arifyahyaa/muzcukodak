@@ -1,4 +1,4 @@
-/* OKUL: ikimiz ve grup. Şimdilik internetsiz deneme: diğer kişiler hayali.
+/* OKUL: ikimiz ve grup. Şimdilik internetsiz: diğer kişiler hayali.
    Supabase'e geçince s.okul yerine sunucudaki oda okunacak, ekranlar aynı kalacak. */
 {
 const O = window.OYUN, {s, $, el, KURAL, CICEK, KURK, kaydet, gun, tarih, adi} = O, ok = s.okul;
@@ -48,7 +48,7 @@ function giris() {
   const kapi = (ad, x, f) => { const b = yer(el('button', {type:'button', className:'kapi', onclick:f}), x, 36, 21.5); b.style.height = '29%'; b.setAttribute('aria-label', ad); return b; };
   const git = (k, e) => () => { kim = k; ekran = e; ciz(); };
   sahne('ark-okul', kapi('İkimiz', 24.5, git('cift', 'ikimiz')), kapi('Grubum', 54, git('grup', 'sinif')), yer(el('span', {className:'tabela', textContent:'İkimiz'}), 35.3, 31.4), yer(el('span', {className:'tabela', textContent:'Grubum'}), 64.6, 31.4), tekGor('dur', null, 50, 91.5, 46, 'nefes'));
-  panel(el('h2', {className:'orta b1', textContent:'Kiminle çalışalım?'}), el('div', {className:'sira'}, dugme('İkimiz', git('cift', 'ikimiz'), 'ana ikinci'), dugme('Grubum', git('grup', 'sinif'), 'ana ikinci')), ayrac('Deneme: diğer kişiler şimdilik hayali.'));
+  panel(el('h2', {className:'orta b1', textContent:'Kiminle çalışalım?'}), el('div', {className:'sira'}, dugme('İkimiz', git('cift', 'ikimiz'), 'ana ikinci'), dugme('Grubum', git('grup', 'sinif'), 'ana ikinci')), ayrac('Diğer kişiler şimdilik hayali. İnternet bağlantısı gelince gerçekten beraber çalışacaksınız.'));
   [...$('okulPanel').querySelectorAll('.sira .ana')].forEach(b => { b.style.flex = 1; });
 }
 
@@ -68,7 +68,7 @@ const ORNEK = { Deniz:[{id:1, tur:'muzik', x:47, y:32}, {id:2, tur:'not', x:69, 
 
 const sureler = () => { const d = el('div', {className:'sira'}); d.append(...O.SURE.filter(q => q[0] >= 25).map(([v, ad]) => { const b = dugme(ad, () => { dkSec = v; ciz(); }, 'cip'); b.setAttribute('aria-pressed', v === dkSec); return b; })); return d; };
 const sayac = () => [el('p', {className:'sure', id:'okSure', textContent:O.saat((ok.aktif.son - Date.now()) / 1000)}), (() => { const c = el('div', {className:'cubuk'}, el('i', {id:'okBar'})); return c; })()];
-function basla() { O.sesAc(); O.ekranAcik(); tepki = null; const t = Date.now(); ok.aktif = {kim, dk:dkSec, bas:t, son:t + dkSec * O.carpan(), gorulme:t, cicek:s.cicek, tek:false}; kaydet(); ciz(); }
+function basla() { O.sesAc(); O.ekranAcik(); tepki = null; const t = Date.now(); ok.aktif = {kim, dk:dkSec, bas:t, son:t + dkSec * O.DAKIKA, gorulme:t, cicek:s.cicek, tek:false}; kaydet(); ciz(); }
 function emin() { panel(el('h2', {className:'orta b1', textContent:'Bırakıyor musun?'}), el('p', {className:'orta sonuk', textContent:kim === 'cift' ? oda().ad + ' bunu yanına bırakmaz.' : 'Grup sensiz devam eder.'}), dugme('Devam et', ciz), dugme('Bırak', () => birak(true), 'sade')); }
 function birak(ben) {
   const a = ok.aktif; if (!a) return;
@@ -89,7 +89,7 @@ function ikimiz() {
   const ben = null, ad = [isim(c.ad, 27, 93.5), isim(adi(), 73, 93.5)];
   if (tepki) { const [t, v] = tepki; sahne('ark-ikimiz', ciftGor(t[0], v ? c.kurk : ben, v ? ben : c.kurk, 'salla'), isim(v ? c.ad : adi(), 27, 93.5), isim(v ? adi() : c.ad, 73, 93.5)); panel(el('h2', {className:'orta b1', textContent:t[1](v, c.ad)}), el('p', {className:'orta sonuk', textContent:v ? 'Çift çiçeği gelmedi. Beraber bir seans barıştırır.' : c.ad + ' bıraktı, sen devam ediyorsun.'}), dugme(v ? 'Tamam' : 'Devam et', () => { tepki = null; ciz(); })); return; }
   if (bitis) { sahne('ark-ikimiz', ciftGor(bitis.tek ? 'c-trip' : 'c-saril', c.kurk, ben, bitis.tek ? '' : 'mutlu'), ...ad); panel(...bittiPanel()); return; }
-  if (ok.aktif) { const a = ok.aktif; sahne('ark-ikimiz', ...(a.tek ? [tekGor('uyku', c.kurk, 24, 92, 46), tekGor('calis', ben, 66, 92, 62)] : [ciftGor('c-calis', c.kurk, ben, 'nefes')]), ...ad); panel(...sayac(), el('p', {className:'orta sonuk', textContent:a.tek ? 'Tek başına devam ediyorsun' : CICEK[a.cicek][0] + ' ikiniz için büyüyor'}), dugme('Bırak', emin, 'sade'), s.deneme && !a.tek ? dugme('Deneme: ' + c.ad + ' bıraksın', () => birak(false), 'sade') : null); return; }
+  if (ok.aktif) { const a = ok.aktif; sahne('ark-ikimiz', ...(a.tek ? [tekGor('uyku', c.kurk, 24, 92, 46), tekGor('calis', ben, 66, 92, 62)] : [ciftGor('c-calis', c.kurk, ben, 'nefes')]), ...ad); panel(...sayac(), el('p', {className:'orta sonuk', textContent:a.tek ? 'Tek başına devam ediyorsun' : CICEK[a.cicek][0] + ' ikiniz için büyüyor'}), dugme('Bırak', emin, 'sade')); return; }
   sahne('ark-ikimiz', tekGor('dur', c.kurk, 29, 92, 56, 'nefes'), tekGor('dur', ben, 71, 92, 56, 'nefes'), ...ad);
   panel(sureler(), dugme('Beraber çalış', basla), menu(['Notlarımız', () => { dolapKim = 'cift'; ekran = 'dolap'; ciz(); }]));
 }
