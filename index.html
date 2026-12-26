@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Maymunlu odak sayacı</title>
+<meta name="claude:search" content="Bebek maymunla odaklanma oyunu. Maymun masasında çalışırken seçilen çiçek büyür, seans bitince bahçeye ekilir. Maymunun rengi seçilir, sevilir, gıdıklanır ve onunla nefes egzersizi yapılır. Market ve karne bölümleri vardır. Forest ve Pomodoro benzeri, pastel ve sade görünümlü bir odak uygulaması.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FBF5EA">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Maymun">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="assets/ikon-180.png">
+<link rel="icon" href="assets/ikon-180.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap">
+<link rel="stylesheet" href="stil.css">
+</head>
+<body>
+<main id="app">
+
+<!-- ODA -->
+<section class="sahne" id="odaSahne" aria-label="Maymunun odası">
+  <div class="ust">
+    <div class="solP"><button class="pul" id="ayarBtn" type="button" aria-label="Maymunum"><span class="ad">Maymun</span></button>
+    <button class="pul sinavP" id="sinavPul" type="button" hidden></button></div>
+    <div><span class="pul" aria-label="Muz"><svg aria-hidden="true"><use href="#muzI"/></svg><span class="muz">0</span></span>
+    <button class="pul" id="nefesBtn" type="button">Dinlen</button></div>
+  </div>
+  <div class="stage" id="stage">
+    <div id="arka" style="inset:0"></div>
+    <div id="halka" hidden></div>
+    <div id="kemanS" hidden><i>♪</i><i>♫</i><i>♪</i></div>
+    <div class="golge" id="golge"></div>
+    <svg id="esyalar" viewBox="0 0 400 460" aria-hidden="true" hidden></svg>
+    <img id="ayiG" class="ayi" src="assets/e-ayi.webp" alt="" draggable="false" hidden>
+    <div id="kutla" aria-hidden="true" hidden></div>
+    <div class="kare" id="may"><div class="kare" id="mayIc"><img id="m1" alt="" draggable="false"><img id="m2" alt="" draggable="false">
+      <svg id="kule" viewBox="230 60 1600 1920" aria-hidden="true"></svg>
+      <svg id="aks" viewBox="230 60 1600 1920" aria-hidden="true"></svg></div></div>
+    <div class="zz" id="zz" style="left:32%;top:46%" hidden>zzz</div>
+    <div class="saksi" id="saksi" hidden><img class="cicek" id="sCicek" alt="" hidden><img class="kap" id="sKap" src="assets/saksi1.webp" alt=""></div>
+    <img id="inen" alt="" hidden>
+    <button id="hediyeK" type="button" aria-label="Hediyeni aç" hidden><img src="assets/g-kutu.webp" alt="" draggable="false"></button>
+    <button id="ayi" class="ayi" type="button" aria-label="Ayıcığı sev" hidden></button>
+    <button id="dokun" type="button" aria-label="Maymunu sev"></button>
+  </div>
+  <div id="asili" hidden><img id="aImg" alt=""><svg viewBox="370 300 1300 1600" aria-hidden="true"><g id="aksTers" transform="translate(1024 1431) rotate(180) scale(.795) translate(-1021 -888)"></g></svg></div>
+  <div class="balon" id="balon" role="status" hidden></div>
+</section>
+<section class="panel" id="odaPanel">
+  <div data-p="hedef" hidden>
+    <h1 class="orta b1" id="hBas">Bugünkü hedefin</h1>
+    <div class="adim"><button type="button" id="hAz" aria-label="Azalt">−</button><span id="hSaat">3 saat</span><button type="button" id="hCok" aria-label="Artır">+</button></div>
+    <button class="ana" type="button" id="hTamam">Tamam</button>
+  </div>
+  <div data-p="ev" hidden>
+    <button class="kartB" type="button" id="secBtn"><img id="cImg" alt=""><span><b id="secUst"></b><small id="secAlt"></small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button>
+    <button class="ana" type="button" id="basla">Başla</button>
+    <p class="orta sonuk" id="bugun"></p>
+  </div>
+  <div data-p="calis" hidden>
+    <h1 class="sure" id="sure" role="timer">25:00</h1>
+    <div class="cubuk" aria-hidden="true"><i id="cBar"></i></div>
+    <p class="orta sonuk" id="neYapiyor"></p>
+    <button class="sade" type="button" id="birak">Bırak</button>
+  </div>
+  <div data-p="emin" hidden>
+    <h2 class="orta b1">Bırakıyor musun?</h2><p class="orta sonuk" id="eminYazi"></p>
+    <button class="ana" type="button" id="devam">Devam et</button>
+    <button class="sade" type="button" id="evetBirak">Bırak</button>
+  </div>
+  <div data-p="uzak" hidden>
+    <h2 class="orta b1">Neredeydin?</h2><p class="orta sonuk" id="uzakYazi"></p>
+    <button class="ana" type="button" id="telefon">Telefon geldi, devam</button>
+    <button class="sade" type="button" id="dagildim">Seansı bitir</button>
+  </div>
+  <div data-p="bitti" hidden>
+    <h1 class="orta b1">Başardın!</h1><p class="orta sonuk" id="odul"></p>
+    <button class="ana" type="button" id="ekBtn">Bahçeye ek</button>
+    <button class="ana ikinci" type="button" id="molaBtn">Mola</button>
+    <button class="sade" type="button" id="atla">Molayı atla</button>
+  </div>
+  <div data-p="mola" hidden>
+    <p class="orta sonuk">Mola</p>
+    <p class="sure" id="molaSure" role="timer">05:00</p>
+    <button class="sade" type="button" id="molaBit">Molayı bitir</button>
+  </div>
+  <div data-p="molabitti" hidden>
+    <h2 class="orta b1">Mola bitti</h2>
+    <button class="ana" type="button" id="yeni">Yeni seans</button>
+  </div>
+  <div data-p="nefes" hidden>
+    <h2 class="orta b1" id="nBaslik">Biraz nefes alalım</h2>
+    <div class="sira" id="nTur" role="group" aria-label="Nasıl dinlenelim"></div>
+    <div class="sira" id="nSure" role="group" aria-label="Kaç dakika"></div>
+    <button class="ana" type="button" id="nBasla">Başla</button>
+    <button class="sade" type="button" id="nKapat">Odaya dön</button>
+  </div>
+  <div data-p="nefeste" hidden>
+    <h2 class="orta b1" id="nYazi" role="status">Nefes al</h2>
+    <p class="orta sonuk" id="nKalan"></p>
+    <button class="sade" type="button" id="nBitir">Bitir</button>
+  </div>
+</section>
+
+<!-- BAHCE -->
+<section class="sahne" id="bahceSahne" aria-label="Bahçe" hidden>
+  <div class="ust"><h1 class="pul" id="bBas">Bahçem</h1><div><span class="pul" aria-label="Muz"><svg aria-hidden="true"><use href="#muzI"/></svg><span class="muz">0</span></span>
+    <button class="pul" id="albumBtn" type="button">Albüm</button></div></div>
+  <div class="stage" id="bStage"><div id="bArka" style="inset:0"></div><div id="yerler"></div><img id="bMay" alt=""></div>
+  <div class="balon" id="bBalon" role="status" hidden></div>
+</section>
+<section class="panel" id="bahcePanel" hidden><div>
+  <div class="iki" id="bSayfa"><button class="sade" type="button" id="bOnce">Önceki</button><b id="bNo"></b><button class="sade" type="button" id="bSonra">Sonraki</button></div>
+  <p id="bYazi" class="orta"></p>
+  <div class="sira" id="tepsi" role="group" aria-label="Ekilecekler"></div>
+  <button class="ana ikinci" type="button" id="tasi" hidden>Yerini değiştir</button>
+  <button class="ana" type="button" id="bMola" hidden>Molaya çık</button>
+</div></section>
+
+<!-- MARKET -->
+<section class="sayfa" id="market" hidden><div>
+  <div class="iki"><h1 class="b1">Market</h1><span class="pul" aria-label="Muz"><svg aria-hidden="true"><use href="#muzI"/></svg><span class="muz">0</span></span></div>
+  <button class="sade denemeB" type="button" id="denDogum" hidden>Deneme modu: doğum gününü göster</button><button class="sade denemeB" type="button" id="denYil" hidden>Deneme modu: yıl dönümünü göster</button><button class="sade denemeB" type="button" id="hediye" hidden>Deneme modu: 100 muz ekle</button>
+  <h2 class="b2">Çiçek tohumları</h2><div class="raf" id="rCicek"></div>
+  <h2 class="b2">Bahçe süsleri</h2><div class="raf" id="rSus"></div>
+  <h2 class="b2">Aksesuarlar</h2><div class="raf" id="rAks"></div>
+  <h2 class="b2">Oda eşyaları</h2><div class="raf" id="rOda"></div>
+  <h2 class="b2">Çalışma yerleri</h2><div class="raf" id="rYer"></div>
+</div></section>
+
+<!-- KARNE -->
+<section class="sayfa" id="karne" hidden><div>
+  <h1 class="b1">Karne</h1>
+  <div class="ozet"><div class="not" id="kNot">AA</div><div class="liste">
+    <p id="kYorum" style="font-weight:600"></p>
+    <div class="cubuk" aria-hidden="true"><i id="kBar"></i></div>
+    <div class="iki"><b id="kHafta"></b><div class="adim kucuk"><button type="button" id="kAz" aria-label="Haftalık hedefi azalt">−</button><span id="kHedef"></span><button type="button" id="kCok" aria-label="Haftalık hedefi artır">+</button></div></div>
+  </div></div>
+  <div class="liste"><div class="iki"><button class="sade" type="button" id="aOnce">Önceki</button><h2 class="b2" id="ayAd"></h2><button class="sade" type="button" id="aSonra">Sonraki</button></div><div class="takvim" id="takvim"></div><p id="kSeri" class="orta"></p></div>
+  <div class="liste"><h2 class="b2">Bu ay neye çalıştın?</h2><div id="dagilim" class="liste"></div></div>
+  <div class="liste"><h2 class="b2">Sınavlar</h2><div id="sinavlar" class="liste"></div>
+    <form class="kart" id="sForm"><label>Sınav<input type="text" id="sAd" maxlength="40" required autocomplete="off"></label><label>Tarih<input type="date" id="sTarih" required></label><button class="al" type="submit" style="align-self:end;min-height:50px">Sınav ekle</button></form></div>
+</div></section>
+
+<!-- OKUL -->
+<section class="sahne" id="okulSahne" aria-label="Okul" hidden>
+  <div class="ust"><div class="solP"><h1 class="pul" id="okBas">Okul</h1></div><div id="okSag"></div></div>
+  <div class="stage" id="okStage"></div>
+  <div class="balon" id="okBalon" role="status" hidden></div>
+</section>
+<section class="panel" id="okulPanel" hidden></section>
+
+<nav aria-label="Bölümler">
+  <button type="button" data-git="oda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.500 10v10h13V10M10 20v-6h4v6"/></svg>Oda</button>
+  <button type="button" data-git="bahce"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.500" r="2"/><path d="M12 5.500c-1-4 4-4 2.500-.2 4-1 4 4 .1 2.700 2.400 3.200-2 5-2.600 1.500-.6 3.500-5 1.700-2.600-1.500-4 1.300-4-3.700 0-2.700C8 1.500 13 1.500 12 5.500ZM12 11v10M12 19c-4 0-5.500-2-6-5 4 0 6 2 6 5ZM12 21c3.500 0 5-2 5.500-4.500-3.500 0-5.500 1.500-5.500 4.500Z"/></svg>Bahçe</button>
+  <button type="button" data-git="okul"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.500 9 12 4.500 21.500 9 12 13.500zM6.500 11v5.500c3 2.600 8 2.600 11 0V11M21.500 9v6"/></svg>Okul</button>
+  <button type="button" data-git="market"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500 5.500 4h13L20 9.500M4 9.500c0 3 4 3 4 0 0 3 4 3 4 0 0 3 4 3 4 0 0 3 4 3 4 0M5.500 12v8h13v-8M10 20v-5h4v5"/></svg>Market</button>
+  <button type="button" data-git="karne"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5zM8.500 8.500h7M8.500 12h7M8.500 15.500h4"/></svg>Karne</button>
+</nav>
+</main>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="muzI" viewBox="0 0 26 24"><path d="M4 6C5 17 14 22 23 17c1-1 0-3-1-3C15 15 10 11 8 4 7 2 4 3 4 6Z" fill="#FFCE4F" stroke="#43190A" stroke-width="2.200" stroke-linejoin="round"/></symbol></svg>
+
+<dialog id="ayarD" aria-labelledby="ayarBas"><form method="dialog">
+  <img id="onizle" alt="">
+  <h2 class="b2 orta" id="ayarBas">Maymunum</h2>
+  <label>Adı<input type="text" id="adGir" maxlength="14" autocomplete="off"></label>
+  <div class="grup">Rengi<div class="renkler" id="kurkler" role="group" aria-label="Maymunun rengi"></div></div>
+  <div class="grup">Göz rengi<div class="renkler" id="gozler" role="group" aria-label="Göz rengi"></div></div>
+  <label class="kutu"><input type="checkbox" id="kirpik"><span>Kirpikli olsun</span></label>
+  <div class="iki"><b>Günlük hedef</b><div class="adim kucuk"><button type="button" id="gAz" aria-label="Azalt">−</button><span id="gHedef"></span><button type="button" id="gCok" aria-label="Artır">+</button></div></div>
+  <label>Hediye kodu<input type="text" id="kodGir" maxlength="16" autocomplete="off" autocapitalize="none" placeholder="Varsa buraya yaz"></label>
+  <label class="kutu"><input type="checkbox" id="deneme"><span>Deneme modu: 1 dakika 1 saniye sürsün</span></label>
+  <button class="ana" type="submit">Kaydet</button>
+</form></dialog>
+<dialog id="secD" class="alt" aria-label="Seans ayarları"><div>
+  <div class="grup">Ne yapacaksın?<div class="sira" id="etiketler" role="group" aria-label="Ne yapacaksın"></div></div>
+  <div class="grup">Ne kadar?<div class="sira" id="sureler" role="group" aria-label="Süre"></div>
+    <div class="adim" id="ozel" hidden><button type="button" id="oAz" aria-label="5 dakika azalt">−</button><span id="oDk">40 dk</span><button type="button" id="oCok" aria-label="5 dakika artır">+</button></div></div>
+  <div class="grup" id="cicekGrup">Hangi çiçek?<div id="cicekler" role="group" aria-label="Çiçek"></div></div>
+  <button class="ana" type="button" id="secTamam">Tamam</button>
+</div></dialog>
+<dialog id="albumD" aria-labelledby="albumBas"><div>
+  <h2 class="b2 orta" id="albumBas">Bahçe albümü</h2>
+  <p class="orta sonuk">Her ay yeni bir bahçe açılır. Biten ayın fotoğrafı burada kalır.</p>
+  <div id="fotolar"></div>
+  <button class="sade" type="button" id="ayDene" hidden>Deneme modu: bu ayı bitir</button>
+  <button class="ana" type="button" id="albumKapat">Kapat</button>
+</div></dialog>
+<script src="arka.js"></script>
+<script src="keman.js"></script>
+<dialog id="hediyeD" aria-label="Hediyen"><div>
+  <div class="hKutu"><img class="kKolye" src="assets/aks-kolye.webp" alt="Üstünde Rabia yazan altın kolye"><img class="kAcik" src="assets/g-acik.webp" alt=""><img class="kKutu" src="assets/g-kutu.webp" alt=""><img class="kKapak" src="assets/g-kapak.webp" alt=""></div>
+  <p id="hNot"></p>
+  <button class="ana" type="button" id="hTak">Maymunuma tak</button>
+</div></dialog>
+<dialog id="okulD" aria-label="Okul"><div id="okulDI"></div></dialog>
+<script src="oyun.js"></script>
+<script src="okul.js"></script>
+</body>
+</html>
