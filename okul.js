@@ -91,9 +91,9 @@ function ikimiz() {
   if (bitis) { sahne('ark-ikimiz', ciftGor(bitis.tek ? 'c-trip' : 'c-saril', c.kurk, ben, bitis.tek ? '' : 'mutlu'), ...ad); panel(...bittiPanel()); return; }
   if (ok.aktif) { const a = ok.aktif; sahne('ark-ikimiz', ...(a.tek ? [tekGor('uyku', c.kurk, 24, 92, 46), tekGor('calis', ben, 66, 92, 62)] : [ciftGor('c-calis', c.kurk, ben, 'nefes')]), ...ad); panel(...sayac(), el('p', {className:'orta sonuk', textContent:a.tek ? 'Tek başına devam ediyorsun' : CICEK[a.cicek][0] + ' ikiniz için büyüyor'}), dugme('Bırak', emin, 'sade')); return; }
   sahne('ark-ikimiz', tekGor('dur', c.kurk, 29, 92, 56, 'nefes'), tekGor('dur', ben, 71, 92, 56, 'nefes'), ...ad);
-  panel(sureler(), dugme('Beraber çalış', basla), menu(['Notlarımız', () => { dolapKim = 'cift'; ekran = 'dolap'; ciz(); }]));
+  panel(sureler(), dugme('Beraber çalış', basla), menu(['Notlar', () => { dolapKim = 'cift'; ekran = 'dolap'; ciz(); }]));
 }
-const menu = ilk => el('div', {className:'sira'}, dugme(ilk[0], ilk[1], 'cip'), dugme('Bahçemiz', () => { bAy = 0; ekran = 'bahce'; ciz(); }, 'cip'), dugme('Anılar', anilar, 'cip'));
+const menu = ilk => el('div', {className:'sira'}, dugme(ilk[0], ilk[1], 'cip'), dugme('Bahçe', () => { bAy = 0; ekran = 'bahce'; ciz(); }, 'cip'), dugme('Anılar', anilar, 'cip'), dugme('Süreler', () => { ozetSec = 'hafta'; ozetKim = null; ozet(); }, 'cip'));
 
 const SIRA = [[50,97],[27,67],[50,67],[73,67],[21,82],[41,82],[60,82],[80,82],[24,97],[76,97]];
 function sinif() {
@@ -155,6 +155,35 @@ function bahce() {
   sahne(kim === 'cift' ? 'ark-ciftbahce' : 'ark-bahce', ...son.map((e, i) => { const [x, y, b] = CICEK_YER[i], d = el('div', {className:'yer canli'}, O.bGorsel(e.cicek)); Object.assign(d.style, {left:x + '%', top:y + '%', height:O.boyu(e.cicek, b) + '%', width:14 * b + '%', zIndex:Math.round(y)}); d.style.setProperty('--d', -(i * 1.3 % 4) + 's'); return d; }));
   const o = dugme('Önceki', () => { bAy++; ciz(); }, 'sade'), n = dugme('Sonraki', () => { bAy--; ciz(); }, 'sade'); o.disabled = bAy >= l.length - 1; n.disabled = !bAy;
   panel(el('div', {className:'iki'}, o, el('b', {textContent:O.ayAdi(ay) + ' ' + ay.slice(0, 4)}), n), el('p', {className:'orta', textContent:c.length ? c.length + ' çiçek, hepsi beraber.' : 'Beraber 25 dakika çalışınca ilk çiçek gelir.'}));
+}
+/* ---------- kim ne kadar çalıştı ---------- */
+// Supabase gelince bu işlev oda_ozet'ten okuyacak: [{ad, kurk, ben, gunler:{gün:dakika}}]. Şimdilik diğerlerinin süreleri hayali
+function ozetVeri() {
+  const ben = {ad:adi(), kurk:s.kurk, ben:true, gunler:{}}; s.seanslar.forEach(x => { ben.gunler[x.gun] = (ben.gunler[x.gun] || 0) + x.dk; });
+  const hayali = (ad, kurk, bugun) => { const g = {}; let t = [...ad].reduce((a, h) => a * 31 + h.charCodeAt(0) >>> 0, 7); for (let i = 0; i < 40; i++) { t = t * 1103515245 + 12345 >>> 0; const d = new Date(); d.setDate(d.getDate() - i); const dk = i || bugun === undefined ? (t >>> 16) % 4 * 25 + (t >>> 20) % 3 * 50 : bugun; if (dk) g[gun(d)] = dk; } return {ad, kurk, gunler:g}; };
+  return [ben, ...(kim === 'cift' ? [hayali(ok.cift.ad, ok.cift.kurk)] : ok.grup.uye.map(u => hayali(u.ad, u.kurk, u.dk)))];
+}
+const ARALIK = [['bugun','Bugün'],['hafta','Bu hafta'],['ay','Bu ay'],['hep','Toplam']];
+let ozetSec = 'hafta', ozetKim = null;
+const haftaninGunleri = () => { const d = new Date(); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return Array.from({length:7}, (_, i) => { const x = new Date(d); x.setDate(d.getDate() + i); return gun(x); }); };
+const topla = (g, sec) => { const b = gun(), ilk = sec === 'bugun' ? b : sec === 'hafta' ? haftaninGunleri()[0] : sec === 'ay' ? b.slice(0, 8) + '01' : ''; return Object.entries(g).reduce((t, [k, v]) => t + (k >= ilk && k <= b ? v : 0), 0); };
+const kisaSure = d => { const h = d / 60 | 0; return [h && h + ' sa', (d % 60 || !h) && d % 60 + ' dk'].filter(Boolean).join(' '); };
+const yuz = u => { const i = el('img', {alt:''}); (u.ben ? O.poziAl('dur') : O.poziAl('dur', u.kurk, 'kahve', u.ek || '')).then(q => { i.src = q; }); return el('span', {className:'yuz'}, el('span', {}, i)); };
+function ozet() {
+  const grup = kim === 'grup', l = ozetVeri().map(u => ({...u, dk:topla(u.gunler, ozetSec)})), top = l.reduce((t, u) => t + u.dk, 0), mx = Math.max(1, ...l.map(u => u.dk));
+  if (grup) l.sort((a, b) => b.dk - a.dk);
+  const sec = el('div', {className:'sira'}, ...ARALIK.map(([k, ad]) => { const b = dugme(ad, () => { ozetSec = k; ozet(); }, 'cip'); b.setAttribute('aria-pressed', k === ozetSec); return b; }));
+  const satir = (u, i) => {
+    const acik = ozetKim === u.ad, cb = el('i'), f = yuz(u); cb.style.width = u.dk / mx * 100 + '%';
+    if (grup && !i && u.dk) { const t = el('span', {className:'tac'}); t.innerHTML = '<svg viewBox="0 0 60 44" role="img" aria-label="Birinci"><use href="#muzI" width="26" height="24" transform="translate(1 12) rotate(-8 13 12)"/><use href="#muzI" width="26" height="24" transform="translate(59 12) scale(-1 1) rotate(-8 13 12)"/><use href="#muzI" width="30" height="28" transform="translate(16 -2) rotate(38 15 14)"/><rect x="8" y="30" width="44" height="11" rx="5.500" fill="#FFCE4F" stroke="#43190A" stroke-width="2.600"/><circle cx="30" cy="35.500" r="2.800" fill="#E45B74"/></svg>'; f.append(t); }
+    const b = el('button', {type:'button', className:'ozS', onclick:() => { ozetKim = acik ? null : u.ad; ozet(); }}, f, el('span', {className:'ozO'}, el('b', {textContent:u.ad}), grup ? el('div', {className:'cubuk'}, cb) : ''), el('span', {className:'ozD', textContent:kisaSure(u.dk)})); b.setAttribute('aria-expanded', acik); return b;
+  };
+  const gunler = u => { const hg = haftaninGunleri(), en = Math.max(60, ...hg.map(g => u.gunler[g] || 0)); return el('div', {className:'ozG'}, el('p', {className:'orta', textContent:nin(u.ad) + ' bu haftası'}), el('div', {className:'ozGc'}, ...hg.map((g, i) => { const dk = u.gunler[g] || 0, c = el('i'); c.style.height = dk / en * 64 + 'px'; return el('div', {className:g === gun() ? 'bug' : ''}, el('small', {textContent:g > gun() ? '' : dk ? (dk / 60 | 0) + ':' + String(dk % 60).padStart(2, '0') : '-'}), c, el('span', {textContent:['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'][i]})); }))); };
+  const sonuc = {bugun:'Bugün', hafta:'Bu hafta', ay:'Bu ay', hep:'Şimdiye kadar'}[ozetSec] + ' beraber', secili = l.find(u => u.ad === ozetKim);
+  const toplam = el('div', {className:'ozT'}, el('span', {textContent:sonuc}), el('b', {textContent:O.yazSure(top)}));
+  const govde = grup ? l.flatMap((u, i) => u === secili ? [satir(u, i), gunler(u)] : [satir(u, i)]) : [toplam, el('div', {className:'ozI'}, ...l.map(satir)), secili ? gunler(secili) : null];
+  const icerik = [el('h2', {className:'b2 orta', textContent:'Kim ne kadar çalıştı?'}), sec, ...govde, grup ? toplam : null, ayrac('Tek başına çalıştığınız süreler de sayılır. Diğerlerinin süreleri şimdilik hayali.'), dugme('Kapat', kapat)];
+  if ($('okulD').open) $('okulDI').replaceChildren(...icerik.filter(Boolean)); else pencere(...icerik);
 }
 function anilar() {
   const o = oda(), dk = o.seans.reduce((t, x) => t + x.dk, 0), g = Math.round((tarih(gun()) - tarih(o.bas)) / 864e5) + 1, uzun = Math.max(0, ...o.seans.map(x => x.dk)), kutu = (b, t) => el('div', {}, el('b', {textContent:b}), el('small', {textContent:t}));
