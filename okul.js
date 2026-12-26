@@ -77,7 +77,7 @@ function birak(ben) {
   kaydet(); ciz(); if (!ben) setTimeout(() => { if (tepki && ok.aktif) { tepki = null; ciz(); } }, 5000);
 }
 function bitti() {
-  const a = ok.aktif; ok.aktif = null; O.ekranBirak(); const muz = Math.floor(a.dk / KURAL.muzHer) + KURAL.bonus * Math.floor(a.dk / 25); s.muz += muz; s.seanslar.push({gun:gun(), dk:a.dk, etiket:'ders', cicek:a.cicek}); kim = a.kim;
+  const a = ok.aktif; ok.aktif = null; O.ekranBirak(); const muz = Math.floor(a.dk / KURAL.muzHer) + KURAL.bonus * Math.floor(a.dk / 25); s.muz += muz; s.seanslar.push({t:a.bas, gun:gun(), dk:a.dk, etiket:'ders', cicek:a.cicek}); kim = a.kim;
   if (a.tek) O.yeniEsya({tur:a.cicek, dk:a.dk, etiket:'ders'}); else oda().seans.push({gun:gun(), dk:a.dk, cicek:a.cicek});
   if (oda().kus) oda().kus = null; bitis = {muz, cicek:a.cicek, tek:a.tek}; tepki = null; ekran = kim === 'cift' ? 'ikimiz' : 'sinif'; kaydet(); O.sayilar(); O.zil([523, 659, 784, 1047]); ciz();
 }

@@ -226,3 +226,4 @@ nav button{font-size:13px}
 .ozI{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ozI .ozS{flex-direction:column;text-align:center;gap:4px;padding:14px 8px}.ozI .yuz{width:92px;height:92px}.ozI .ozO{flex:none;max-width:100%}.ozI .ozD{font-size:21px}
 .ozS[aria-expanded=true]{box-shadow:0 0 0 2.5px #8DBB76}
 .ozG{background:#fff;border-radius:20px;padding:12px 8px}.ozG p{font-weight:600;margin-bottom:6px}.ozGc{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;align-items:end}.ozGc div{display:grid;justify-items:center;text-align:center;font-size:14px}.ozGc small{font-size:11.5px;line-height:1.15;color:var(--soft)}.ozGc i{display:block;width:70%;min-height:3px;border-radius:6px 6px 2px 2px;background:#8DBB76}.ozGc .bug{font-weight:700}
+.eposta{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;font-size:16px}#hesap{gap:6px}

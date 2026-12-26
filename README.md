@@ -18,4 +18,4 @@ Dosyalar:
 - Maymunun söyledikleri `oyun.js` başındaki SOZ listesinde. Uygulamadan değiştirilemez.
 - `assets/` görseller. Aynı adla yeni dosya koyarsan görsel değişir.
 
-Kayıtlar şimdilik yalnızca o cihazdaki tarayıcıda durur.
+Kayıtlar tarayıcıda durur, Google ile giriş yapılınca hesaba da gider (`bulut.js`, veritabanı kurulumu `supabase/` içinde).

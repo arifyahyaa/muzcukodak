@@ -66,11 +66,15 @@ const bos = {ad:'', muz:0, hedef:3, hedefGun:'', haftaHedef:15, etiket:'ders', s
 let s = {...bos};
 try { s = {...bos, ...JSON.parse(localStorage.getItem(ANAHTAR) || '{}')}; } catch (e) {}
 delete s.deneme; // eski sürümün deneme modu
-const kaydet = () => { try { localStorage.setItem(ANAHTAR, JSON.stringify(s)); } catch (e) {} };
+let dondu = false; // hesaptaki kayıt yerleştirilirken eski hâl üstüne yazılmasın
+const kaydet = () => { if (dondu) return; try { localStorage.setItem(ANAHTAR, JSON.stringify(s)); } catch (e) {} if (window.BULUT) window.BULUT.degisti(); };
+const yerineKoy = v => { dondu = true; try { if (v) localStorage.setItem(ANAHTAR, JSON.stringify({...v, aktif:null, okul:{...bos.okul, ...s.okul, ...(v.okul || {sahip:[], dolap:[]}), aktif:null}})); else localStorage.removeItem(ANAHTAR); } catch (e) {} location.reload(); };
 const gun = (d = new Date()) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 const tarih = g => { const [y, a, b] = g.split('-').map(Number); return new Date(y, a - 1, b); };
 const guzelGun = g => tarih(g).toLocaleDateString('tr-TR', {day:'numeric', month:'long'});
 const yeniEsya = o => { const e = {id:s.no++, yer:null, gun:gun(), ...o}; s.bahce.push(e); return e; };
+// her seansın benzersiz zamanı: iki telefonda aynı seans iki kez sayılmaz
+{ const v = new Set(s.seanslar.map(x => x.t)); s.seanslar.forEach((x, i) => { if (x.t) return; let t = tarih(x.gun).getTime() + 432e5 + i * 1000; while (v.has(t)) t++; v.add(t); x.t = t; }); }
 s.takili = s.takili.filter(k => AKS[k] && (!OZEL.includes(k) || s.rabia === 2));
 // Rabia'nın tablosu ve plağı herkeste hazır asılı gelir, bir kereliğine
 if (!s.asildi) { s.asildi = true; const d = s.koy.duvar.filter(k => k && k !== 'tablo' && k !== 'plak'); s.koy = {...s.koy, duvar:d.length > 1 ? d : d.length ? ['tablo', d[0]] : ['tablo', 'plak']}; }
@@ -300,7 +304,7 @@ function bitti() {
   ayKontrol();
   const a = s.aktif; s.aktif = null; ekranBirak(); document.title = 'Bitti, ' + adi();
   const muz = Math.floor(a.dk / KURAL.muzHer) + KURAL.bonus * Math.floor(a.dk / 25);
-  s.muz += muz; s.seanslar.push({gun:gun(), dk:a.dk, etiket:a.etiket, cicek:a.cicek});
+  s.muz += muz; s.seanslar.push({t:a.bas, gun:gun(), dk:a.dk, etiket:a.etiket, cicek:a.cicek});
   sonCicek = a.cicek ? yeniEsya({tur:a.cicek, dk:a.dk, etiket:a.etiket}).id : null;
   let ek = '';
   if (s.kus && a.dk >= KURAL.cicekDk) { const e = s.bahce.find(x => x.id === s.kus.id); if (e) { e.bukuk = false; s.sulanacak = e.yer ? e.id : null; } s.kus = null; ek = ' Barıştınız, küsen çiçek de düzeldi.'; }
@@ -599,7 +603,7 @@ $('hediyeK').onclick = () => { $('hNot').textContent = HEDIYE_NOT; $('hediyeD').
 $('hTak').onclick = () => $('hediyeD').close();
 $('hediyeD').addEventListener('close', () => { s.rabia = 2; s.kirpik = true; OZEL.forEach(k => { if (!s.takili.includes(k)) s.takili.push(k); }); sinavYukle(); kaydet(); hazirla(); goster('ev'); poz = ''; pozla('sevin', 'mutlu'); birazdan(2600); });
 if (/^#rabia$/i.test(location.hash)) { if (!s.rabia) { s.rabia = 1; kaydet(); } history.replaceState(null, '', location.pathname); }
-window.OYUN = {s, $, el, hepsi, KURAL, CICEK, KURK, SURE, ETIKET, YERLER, N, kaydet, gun, tarih, guzelGun, ayAdi, buAy, yazSure, saat, kucuk, adi, poziAl, ekim, katman, yukle, DAKIKA, resimE, bGorsel, boyu, yeniEsya, git, zil, sesAc, titre, ekranAcik, ekranBirak, ode, sayilar, cicekAcik, ev};
+window.OYUN = {s, $, el, hepsi, KURAL, CICEK, KURK, SURE, ETIKET, YERLER, N, kaydet, gun, tarih, guzelGun, ayAdi, buAy, yazSure, saat, kucuk, adi, poziAl, ekim, yerineKoy, musait:() => ['ev','hedef'].includes(durum) && !s.aktif && !s.okul.aktif && !document.querySelector('dialog[open]'), katman, yukle, DAKIKA, resimE, bGorsel, boyu, yeniEsya, git, zil, sesAc, titre, ekranAcik, ekranBirak, ode, sayilar, cicekAcik, ev};
 if (s.aktif) { durum = 'calis'; git('oda'); donus(s.aktif.gorulme); } else { durum = s.hedefGun === gun() ? 'ev' : 'hedef'; git('oda'); }
 hazirla();
 }
