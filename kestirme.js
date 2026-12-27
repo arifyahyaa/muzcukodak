@@ -25,7 +25,7 @@ function ciz() {
   $('kesI').replaceChildren(ust(), el('div', {className:'kesC'}, c), h, ...(son ? deneme(alt) : [ne ? el('p', {className:'ne', textContent:ne}) : null, ...ek(), alt(el('button', {type:'button', className:'ana', textContent:'Yaptım', onclick:() => git(adim + 1)}))].filter(Boolean)));
 }
 function deneme(alt) {
-  if (al('muzcuk-kestirme')) { if (al('muzcuk-dene')) { koy('muzcuk-dene', null); B().dene(false); } const i = el('img', {className:'kesM', alt:''}); O().poziAl('sevin').then(u => { i.src = u; }); return [i, el('p', {className:'ne orta', textContent:'Engelleme çalışıyor. Seans başlatman yeterli.'}), el('button', {type:'button', className:'ana', textContent:'Bitti', onclick:kap}), tekrar(), yeni()]; }
+  if (al('muzcuk-kestirme')) { if (al('muzcuk-dene')) { koy('muzcuk-dene', null); B().dene(false); } const i = el('img', {className:'kesM', alt:''}); O().poziAl('sevin').then(u => { i.src = u; }); return [i, el('p', {className:'ne orta', textContent:'Engelleme çalışıyor. Seansta Notlar gibi uygulamalara geçebilirsin, sadece seçtiklerinde maymun çıkar.'}), el('button', {type:'button', className:'ana', textContent:'Bitti', onclick:kap}), tekrar(), yeni()]; }
   const t0 = +al('muzcuk-dene') || 0, kalan = () => Math.ceil((t0 + 120000 - Date.now()) / 1000);
   if (kalan() > 0) {
     const s = el('p', {className:'ne orta'}), yaz = () => { if (al('muzcuk-kestirme') || kalan() <= 0) return ciz(); s.textContent = `Şimdi seçtiğin uygulamalardan birini aç. ${kalan()} saniyen var.`; }; clearInterval(bekle); bekle = setInterval(yaz, 1000); setTimeout(yaz, 0);

@@ -10,7 +10,8 @@ let son = -1, liste = null;
 window.UYG = {
   var:!!T,
   degisti() { if (!T || !O()) return; const {s, adi} = O(), a = s.aktif || s.okul.aktif, y = a ? a.son : 0; if (y === son) return; if (y && son <= 0) resim(); son = y; T.seans(y, adi()); },
-  korudu:a => !!(T && a && T.korudu(a.son)),
+  // Engelleme kuruluysa uygulamadan çıkmak seansı bozmaz: Notlar serbest, seçilen uygulamalarda maymun çıkar
+  korudu:a => !!a && (T ? !!T.korudu(a.son) : elma && window.KESTIRME.kurulu()),
   ekran:v => { if (T) T.ekran(v); },
   paylas:y => { if (!T) return false; T.paylas(y); return true; },
   tarayici:u => T.tarayici(u),
