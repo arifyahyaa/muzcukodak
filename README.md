@@ -23,3 +23,7 @@ Kayıtlar tarayıcıda durur, Google ile giriş yapılınca hesaba da gider (`bu
 ## Android uygulaması
 
 `muzcuk-odak.apk`, siteyi içinde açar ve seans sürerken seçilen uygulamaların üstünü kapatır. Kaynağı `android/` klasöründe. Yeni sürümde `android/derle.sh` içindeki SURUM ile `uyg.js` içindeki EN_YENI birlikte artırılır. İmza anahtarı bu depoda tutulmaz.
+
+## iPhone ve iPad
+
+Kestirmeler uygulaması, seçilen uygulama açılınca `nobet` işlevine kişinin koduyla sorar; seans sürüyorsa `bekle.html` açılır. Veritabanı tarafı `supabase/3-nobet.sql`. Kurulum adımları uygulamanın ayarlarında yazar.

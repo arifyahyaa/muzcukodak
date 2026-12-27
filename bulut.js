@@ -93,7 +93,7 @@ function uygulamayaDon() {
   const k = new URLSearchParams(location.search).get('code'); if (!k || Date.now() - t < 15 * 60000) return false; history.replaceState(null, '', location.pathname); const u = 'muzcuk://giris?code=' + encodeURIComponent(k), d = $('hesapS');
   $('hesapSI').replaceChildren(el('h2', {className:'b2 orta', textContent:'Giriş tamam'}), el('p', {className:'orta sonuk', textContent:'Şimdi uygulamaya dönelim.'}), el('a', {className:'ana', href:u, textContent:'Uygulamaya dön'}), el('button', {type:'button', className:'sade', textContent:'Tarayıcıda kal', onclick:() => d.close()})); d.showModal(); setTimeout(() => { location.href = u; }, 700); return true;
 }
-window.BULUT = {degisti:() => { if (kisi && oku().kisi === kisi) sonra(4000); canli(); }, birlestir, esitle, kisi:() => kisi, rpc, sayfali, tablo:async f => hataysa(await f(sb)), gir, acik:ACIK};
+window.BULUT = {degisti:() => { if (kisi && oku().kisi === kisi) sonra(4000); canli(); }, birlestir, esitle, kisi:() => kisi, rpc, sayfali, tablo:async f => hataysa(await f(sb)), gir, acik:ACIK, adres:ADRES, anahtar:ANAHTAR};
 
 /* ---- giriş ---- */
 function ciz(eposta) {

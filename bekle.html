@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Seans sürüyor</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FBF5EA">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="assets/ikon-180.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="stil.css">
+<style>
+main{height:100dvh;display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;gap:22px;padding:max(28px,env(safe-area-inset-top)) 24px max(34px,env(safe-area-inset-bottom));text-align:center}
+main img{height:100%;width:100%;object-fit:contain;object-position:50% 100%;opacity:0;transition:opacity .4s var(--sakin)}main img.var{opacity:1}
+main div{display:grid;gap:8px;width:100%;max-width:440px}
+h1{font-size:27px;line-height:1.2}#kalan{font-size:52px;line-height:1.1;font-weight:700;font-variant-numeric:tabular-nums}main .ana{margin-top:12px}
+</style>
+</head>
+<body>
+<main>
+  <img id="may" alt="">
+  <div><h1 id="bas">Bakıyorum</h1><p id="yazi" class="sonuk"></p><p id="kalan" role="timer"></p><a class="ana" id="don" href="./" hidden>Çalışmaya dön</a></div>
+</main>
+<script>
+/* Kestirme bu sayfayı açar: seans sürerken seçilen uygulamanın yerine gelir (supabase/3-nobet.sql) */
+const URLK = 'https://ymecrdyujwozjelkclbs.supabase.co/rest/v1/rpc/nobet_bak', ANAHTAR = 'sb_publishable_C-v2zmxI9ZbF7VeWRkB5ew_eK6CRtRX', $ = i => document.getElementById(i);
+const KURK = {acik:[222,178,126], mor:[138,108,186], bordo:[132,40,58], yesil:[80,130,106], gri:[148,150,160]};
+const yukle = u => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = u; });
+let son = 0, cizili = null, acik = false;
+async function maymun(k, ek) { // kendi rengi, önlüğü ve kirpiğiyle
+  if (cizili === k + ek) return; cizili = k + ek; const ad = 'assets/calis-bak' + (ek.includes('d') ? '-dr' : ''), r = KURK[k]; let u = ad + '.webp';
+  try {
+    const [im, ms, ki] = await Promise.all([yukle(u), yukle(ad + '-m.webp'), ek ? yukle(ad + '-ki.webp').catch(() => null) : null]), w = im.width, h = im.height, c = Object.assign(document.createElement('canvas'), {width:w, height:h}), x = c.getContext('2d', {willReadFrequently:true});
+    x.drawImage(ms, 0, 0, w, h); const m = x.getImageData(0, 0, w, h).data; x.clearRect(0, 0, w, h); x.drawImage(im, 0, 0);
+    if (r) { const d = x.getImageData(0, 0, w, h), p = d.data; for (let i = 0; i < p.length; i += 4) { const o = m[i + 3] / 255; if (o < .02) continue; const l = .35 + .65 * (p[i] * .3 + p[i + 1] * .59 + p[i + 2] * .11) / 112; for (let q = 0; q < 3; q++) p[i + q] = p[i + q] * (1 - o) + Math.min(255, r[q] * l) * o; } x.putImageData(d, 0, 0); }
+    if (ki) x.drawImage(ki, 0, 0, w, h); u = c.toDataURL();
+  } catch (e) {}
+  $('may').src = u; $('may').classList.add('var');
+}
+// Seans bu tarayıcıda mı sürüyor? Ana ekrandaki uygulama ayrı durur, sayfadan açılamaz.
+const burada = () => { try { const s = JSON.parse(localStorage.getItem('maymun-v1')), a = s.aktif || (s.okul && s.okul.aktif); return !!a && a.son > Date.now(); } catch (e) { return false; } };
+function yaz(b, y, k) { $('bas').textContent = b; $('yazi').textContent = y; $('kalan').hidden = !k; $('don').hidden = !(k && burada()); }
+async function bak() {
+  const kod = location.hash.slice(1); if (!/^[a-f0-9]{32}$/.test(kod)) { maymun('', ''); return yaz('Kod eksik', 'Adresi Muzcuk Odak’tan yeniden kopyala.'); }
+  try {
+    const r = await fetch(URLK, {method:'POST', cache:'no-store', headers:{apikey:ANAHTAR, 'content-type':'application/json'}, body:JSON.stringify({p_kod:kod})}); if (!r.ok) throw 0; const v = await r.json();
+    if (!v || !(v.kalan > 0)) { son = 0; if (cizili === null) maymun('', ''); return yaz('Seans yok', 'Uygulamana geri dönebilirsin.'); }
+    son = Date.now() + v.kalan * 1000; maymun(v.kurk || '', v.ek || ''); yaz('Seans sürüyor', burada() ? v.ad + ' seni bekliyor.' : v.ad + ' seni bekliyor. Muzcuk Odak’a dön.', true); tik();
+  } catch (e) { if (!son) { maymun('', ''); yaz('Bağlanamadı', 'İnternetini kontrol et.'); } }
+}
+function tik() { if (!son) return; const k = Math.ceil((son - Date.now()) / 1000); if (k <= 0) { son = 0; return yaz('Seans bitti', 'Çiçeğin hazır, gel bak.'); } $('kalan').textContent = (k / 60 | 0) + ':' + String(k % 60).padStart(2, '0'); }
+setInterval(tik, 500); bak(); addEventListener('hashchange', bak); document.addEventListener('visibilitychange', () => { if (!document.hidden) bak(); });
+</script>
+</body>
+</html>
