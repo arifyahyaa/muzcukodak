@@ -239,6 +239,6 @@ nav button{font-size:13px}
 .kesC{height:8px;border-radius:4px;background:var(--ince);overflow:hidden}.kesC i{display:block;height:100%;border-radius:4px;background:var(--ana);transition:width .35s var(--sakin)}
 #kesBas{font-size:26px;line-height:1.2}#kesI .ne{font-size:18px}#kesI .ing{color:var(--soft);font-size:15px}
 .kesA{display:grid;grid-template-columns:auto 1fr;gap:10px}.kesA .ana.ikinci{padding:0 26px}.kesA .ana:only-child{grid-column:1/-1}
-#kesI input{width:100%;font-size:16px;user-select:all;-webkit-user-select:all}#kesI ul{margin:0;padding-left:22px;display:grid;gap:8px}
+#kesI input{width:100%;font-size:16px;user-select:all;-webkit-user-select:all}#kesI ul,#kesI ol{margin:0;padding-left:22px;display:grid;gap:8px}
 .kesM{width:min(190px,45%);margin:auto}
 .bag{min-height:44px;padding:0 4px;text-decoration:underline;text-underline-offset:3px}#kesI summary{min-height:44px;display:flex;align-items:center;font-weight:600}
