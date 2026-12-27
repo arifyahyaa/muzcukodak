@@ -86,7 +86,13 @@ const sayfali = async (f, a) => { let l = []; for (let i = 0; i < 20; i++) { con
 let canliSon = null; // şu an çalışıyor mu: odadakiler maymununu masada görür
 function canli() { const a = s.aktif || s.okul.aktif, son = a ? a.son : 0; if (!kisi || son === canliSon) return; canliSon = son; (son ? sb.from('canli').upsert({kisi, son:new Date(son).toISOString()}) : sb.from('canli').delete().eq('kisi', kisi)).then(r => { if (r.error) canliSon = null; }); }
 const ACIK = /\.github\.io$|^localhost$/.test(location.hostname);
-async function gir() { s.ad = $('adGir').value.trim() || s.ad; O.kaydet(); if (!sb) return false; return !(await sb.auth.signInWithOAuth({provider:'google', options:{redirectTo:location.origin + location.pathname}})).error; }
+async function gir() { s.ad = $('adGir').value.trim() || s.ad; O.kaydet(); if (!sb) return false; const uyg = window.UYG && window.UYG.var, r = await sb.auth.signInWithOAuth({provider:'google', options:{redirectTo:location.origin + location.pathname, skipBrowserRedirect:!!uyg}}); if (r.error) return false; if (uyg) { window.UYG.tarayici(r.data.url); setTimeout(() => { const b = $('girisB'); if (b) b.disabled = false; }, 2000); } else try { localStorage.setItem('muzcuk-giris', Date.now()); } catch (e) {} return true; }
+// Google, uygulamanın içinde girişe izin vermiyor: giriş tarayıcıda yapılır, kod uygulamaya döner. Kod tek kullanımlıktır, yalnızca girişi başlatan uygulamada işe yarar.
+function uygulamayaDon() {
+  if ((window.UYG && window.UYG.var) || !/Android/.test(navigator.userAgent)) return false; let t = 0; try { t = +localStorage.getItem('muzcuk-giris') || 0; localStorage.removeItem('muzcuk-giris'); } catch (e) {}
+  const k = new URLSearchParams(location.search).get('code'); if (!k || Date.now() - t < 15 * 60000) return false; history.replaceState(null, '', location.pathname); const u = 'muzcuk://giris?code=' + encodeURIComponent(k), d = $('hesapS');
+  $('hesapSI').replaceChildren(el('h2', {className:'b2 orta', textContent:'Giriş tamam'}), el('p', {className:'orta sonuk', textContent:'Şimdi uygulamaya dönelim.'}), el('a', {className:'ana', href:u, textContent:'Uygulamaya dön'}), el('button', {type:'button', className:'sade', textContent:'Tarayıcıda kal', onclick:() => d.close()})); d.showModal(); setTimeout(() => { location.href = u; }, 700); return true;
+}
 window.BULUT = {degisti:() => { if (kisi && oku().kisi === kisi) sonra(4000); canli(); }, birlestir, esitle, kisi:() => kisi, rpc, sayfali, tablo:async f => hataysa(await f(sb)), gir, acik:ACIK};
 
 /* ---- giriş ---- */
@@ -101,7 +107,7 @@ async function cikis() {
   kisi = null; clearTimeout(saat); await sb.auth.signOut({scope:'local'}).catch(() => {}); localStorage.removeItem(META); O.yerineKoy(null);
 }
 async function ac() {
-  if (!ACIK) return;
+  if (!ACIK) return; if (uygulamayaDon()) return;
   await new Promise((ok, no) => { const e = el('script', {src:'supabase.js', onload:ok, onerror:no}); document.head.append(e); });
   sb = window.supabase.createClient(ADRES, ANAHTAR, {auth:{flowType:'pkce', detectSessionInUrl:true, persistSession:true, autoRefreshToken:true}});
   const {data} = await sb.auth.getSession(); const u = data.session && data.session.user;

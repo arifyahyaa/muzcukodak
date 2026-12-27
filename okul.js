@@ -118,7 +118,7 @@ function kurma(cift) {
 }
 const link = () => location.origin + location.pathname + '#oda=' + veri().oda.kod;
 const kodKutu = () => el('div', {className:'kodK'}, el('small', {textContent:'Oda kodu'}), el('b', {textContent:veri().oda.kod}));
-const paylas = async () => { const yazi = `Muzcuk Odak’ta odama gel. Kodumuz ${veri().oda.kod}`; try { if (navigator.share) await navigator.share({text:yazi, url:link()}); else { await navigator.clipboard.writeText(yazi + '\n' + link()); balon('Kopyalandı'); } } catch (e) { if (e.name !== 'AbortError') balon('Kodu elle gönderebilirsin'); } };
+const paylas = async () => { const yazi = `Muzcuk Odak’ta odama gel. Kodumuz ${veri().oda.kod}`; if (window.UYG && window.UYG.paylas(yazi + '\n' + link())) return; try { if (navigator.share) await navigator.share({text:yazi, url:link()}); else { await navigator.clipboard.writeText(yazi + '\n' + link()); balon('Kopyalandı'); } } catch (e) { if (e.name !== 'AbortError') balon('Kodu elle gönderebilirsin'); } };
 
 const sureler = () => { const d = el('div', {className:'sira'}); d.append(...O.SURE.filter(q => q[0] >= 25).map(([v, ad]) => { const b = dugme(ad, () => { dkSec = v; ciz(); }, 'cip'); b.setAttribute('aria-pressed', v === dkSec); return b; })); return d; };
 const sayac = () => [el('p', {className:'sure', id:'okSure', textContent:O.saat((ok.aktif.son - Date.now()) / 1000)}), (() => { const c = el('div', {className:'cubuk'}, el('i', {id:'okBar'})); return c; })()];
@@ -255,7 +255,7 @@ function anilar() {
 
 /* ---------- zaman ---------- */
 setInterval(() => { const a = ok.aktif; if (!a || document.hidden) return; const t = Date.now(), k = (a.son - t) / 1000; if (k <= 0) return bitti(); if ((t / 5000 | 0) !== (a.gorulme / 5000 | 0)) { a.gorulme = t; kaydet(); } if ($('okSure')) { $('okSure').textContent = O.saat(k); $('okBar').style.width = (1 - k * 1000 / (a.son - a.bas)) * 100 + '%'; } }, 250);
-const don = t => { const a = ok.aktif; if (!a) return; kim = a.kim; ekran = kim === 'cift' ? 'ikimiz' : 'sinif'; if ((Math.min(Date.now(), a.son) - t) / 1000 > KURAL.bekleme) birak(); else if (Date.now() >= a.son) bitti(); else ciz(); };
+const don = t => { const a = ok.aktif; if (!a) return; kim = a.kim; ekran = kim === 'cift' ? 'ikimiz' : 'sinif'; if ((Math.min(Date.now(), a.son) - t) / 1000 > KURAL.bekleme && !(window.UYG && window.UYG.korudu(a))) birak(); else if (Date.now() >= a.son) bitti(); else ciz(); };
 document.addEventListener('visibilitychange', () => { if (!ok.aktif) return; if (document.hidden) { ayril = Date.now(); ok.aktif.gorulme = ayril; kaydet(); } else if (ayril) { const t = ayril; ayril = 0; don(t); } });
 setInterval(yokla, 1000); addEventListener('online', () => { sonraki = 0; }); document.addEventListener('visibilitychange', () => { if (!document.hidden) sonraki = 0; });
 { const h = location.hash.match(/^#oda=([a-z0-9]{8})$/i); if (h) { ok.davetKod = h[1].toUpperCase(); kaydet(); history.replaceState(null, '', location.pathname); setTimeout(() => { if (!s.aktif && !ok.aktif) O.git('okul'); }, 0); } }

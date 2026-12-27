@@ -1,0 +1,10 @@
+<resources>
+  <style name="Tema" parent="android:Theme.Material.Light.NoActionBar">
+    <item name="android:windowBackground">@drawable/acilis</item>
+    <item name="android:statusBarColor">#FFFBF5EA</item>
+    <item name="android:navigationBarColor">#FFFBF5EA</item>
+    <item name="android:windowLightStatusBar">true</item>
+    <item name="android:windowLightNavigationBar">true</item>
+    <item name="android:colorAccent">#FF447A3C</item>
+  </style>
+</resources>

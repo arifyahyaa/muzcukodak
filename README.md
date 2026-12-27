@@ -19,3 +19,7 @@ Dosyalar:
 - `assets/` görseller. Aynı adla yeni dosya koyarsan görsel değişir.
 
 Kayıtlar tarayıcıda durur, Google ile giriş yapılınca hesaba da gider (`bulut.js`, veritabanı kurulumu `supabase/` içinde).
+
+## Android uygulaması
+
+`muzcuk-odak.apk`, siteyi içinde açar ve seans sürerken seçilen uygulamaların üstünü kapatır. Kaynağı `android/` klasöründe. Yeni sürümde `android/derle.sh` içindeki SURUM ile `uyg.js` içindeki EN_YENI birlikte artırılır. İmza anahtarı bu depoda tutulmaz.

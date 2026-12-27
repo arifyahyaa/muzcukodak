@@ -171,6 +171,7 @@
   <div class="grup">Göz rengi<div class="renkler" id="gozler" role="group" aria-label="Göz rengi"></div></div>
   <label class="kutu"><input type="checkbox" id="kirpik"><span>Kirpikli olsun</span></label>
   <div class="iki"><b>Günlük hedef</b><div class="adim kucuk"><button type="button" id="gAz" aria-label="Azalt">−</button><span id="gHedef"></span><button type="button" id="gCok" aria-label="Artır">+</button></div></div>
+  <div id="engel" class="liste" hidden></div>
   <label>Hediye kodu<input type="text" id="kodGir" maxlength="16" autocomplete="off" autocapitalize="none" placeholder="Varsa buraya yaz"></label>
   <button class="ana" type="submit">Kaydet</button>
 </form></dialog>
@@ -195,6 +196,12 @@
   <button class="ana" type="button" id="hTak">Maymunuma tak</button>
 </div></dialog>
 <dialog id="okulD" aria-label="Okul"><div id="okulDI"></div></dialog>
+<dialog id="engelD" aria-labelledby="engelBas"><div>
+  <h2 class="b2 orta" id="engelBas">Uygulama engelleme</h2>
+  <div id="engelI" class="liste"></div>
+  <button class="ana" type="button" id="engelKapat">Tamam</button>
+</div></dialog>
+<script src="uyg.js"></script>
 <script src="oyun.js"></script>
 <dialog id="hesapS" aria-label="Hesap"><div id="hesapSI"></div></dialog>
 <script src="okul.js"></script>
