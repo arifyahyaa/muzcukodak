@@ -62,7 +62,7 @@ const $ = id => document.getElementById(id);
 const hepsi = (s, f) => document.querySelectorAll(s).forEach(f);
 const ANAHTAR = 'maymun-v1';
 const bos = {ad:'', muz:0, hedef:3, hedefGun:'', haftaHedef:15, etiket:'ders', sure:25, ozel:0, cicek:'lale', seanslar:[], kus:null, aktif:null,
-  bahce:null, no:1, acik:[], aks:[], takili:[], yerler:['oda'], yer:'oda', sinavlar:[], sulanacak:null, kurk:'kahve', goz:'kahve', hali:'yesil', rabia:0, kirpik:false, okul:{cift:null, grup:null, aktif:null, sahip:[], dolap:[]}, odaAcik:[], esya:[], koy:{duvar:[], perde:null, dolap:null, yer:null}, bv:0, album:[], bahceAy:''};
+  bahce:null, no:1, acik:[], aks:[], takili:[], yerler:['oda'], yer:'oda', sinavlar:[], sulanacak:null, kurk:'kahve', goz:'kahve', hali:'yesil', rabia:0, kirpik:false, okul:{aktif:null, sahip:[], dolap:[]}, odaAcik:[], esya:[], koy:{duvar:[], perde:null, dolap:null, yer:null}, bv:0, album:[], bahceAy:''};
 let s = {...bos};
 try { s = {...bos, ...JSON.parse(localStorage.getItem(ANAHTAR) || '{}')}; } catch (e) {}
 delete s.deneme; // eski sürümün deneme modu
@@ -603,7 +603,7 @@ $('hediyeK').onclick = () => { $('hNot').textContent = HEDIYE_NOT; $('hediyeD').
 $('hTak').onclick = () => $('hediyeD').close();
 $('hediyeD').addEventListener('close', () => { s.rabia = 2; s.kirpik = true; OZEL.forEach(k => { if (!s.takili.includes(k)) s.takili.push(k); }); sinavYukle(); kaydet(); hazirla(); goster('ev'); poz = ''; pozla('sevin', 'mutlu'); birazdan(2600); });
 if (/^#rabia$/i.test(location.hash)) { if (!s.rabia) { s.rabia = 1; kaydet(); } history.replaceState(null, '', location.pathname); }
-window.OYUN = {s, $, el, hepsi, KURAL, CICEK, KURK, SURE, ETIKET, YERLER, N, kaydet, gun, tarih, guzelGun, ayAdi, buAy, yazSure, saat, kucuk, adi, poziAl, ekim, yerineKoy, musait:() => ['ev','hedef'].includes(durum) && !s.aktif && !s.okul.aktif && !document.querySelector('dialog[open]'), katman, yukle, DAKIKA, resimE, bGorsel, boyu, yeniEsya, git, zil, sesAc, titre, ekranAcik, ekranBirak, ode, sayilar, cicekAcik, ev};
+window.OYUN = {s, $, el, hepsi, KURAL, CICEK, KURK, SURE, ETIKET, YERLER, N, kaydet, gun, tarih, guzelGun, ayAdi, buAy, yazSure, saat, kucuk, adi, poziAl, ekim, yerineKoy, musait:() => ['ev','hedef'].includes(durum) && !s.aktif && !s.okul.aktif && !(window.OKUL && window.OKUL.acikMi()) && !document.querySelector('dialog[open]'), katman, yukle, DAKIKA, resimE, bGorsel, boyu, yeniEsya, git, zil, sesAc, titre, ekranAcik, ekranBirak, ode, sayilar, cicekAcik, ev};
 if (s.aktif) { durum = 'calis'; git('oda'); donus(s.aktif.gorulme); } else { durum = s.hedefGun === gun() ? 'ev' : 'hedef'; git('oda'); }
 hazirla();
 }

@@ -80,12 +80,19 @@ async function esitle() {
   } catch (e) { console.warn('bulut', e); goster('Şu an bağlanamadı, tekrar denenecek'); sonra(60000); }
   finally { mesgul = false; if (tekrar) { tekrar = false; sonra(500); } }
 }
-window.BULUT = {degisti:() => { if (kisi && oku().kisi === kisi) sonra(4000); }, birlestir, esitle};
+// okul bölümü sunucuya bunlarla ulaşır
+const rpc = async (f, a) => hataysa(await sb.rpc(f, a));
+const sayfali = async (f, a) => { let l = []; for (let i = 0; i < 20; i++) { const q = hataysa(await sb.rpc(f, a).range(i * 1000, i * 1000 + 999)); l = l.concat(q); if (q.length < 1000) break; } return l; };
+let canliSon = null; // şu an çalışıyor mu: odadakiler maymununu masada görür
+function canli() { const a = s.aktif || s.okul.aktif, son = a ? a.son : 0; if (!kisi || son === canliSon) return; canliSon = son; (son ? sb.from('canli').upsert({kisi, son:new Date(son).toISOString()}) : sb.from('canli').delete().eq('kisi', kisi)).then(r => { if (r.error) canliSon = null; }); }
+const ACIK = /\.github\.io$|^localhost$/.test(location.hostname);
+async function gir() { s.ad = $('adGir').value.trim() || s.ad; O.kaydet(); if (!sb) return false; return !(await sb.auth.signInWithOAuth({provider:'google', options:{redirectTo:location.origin + location.pathname}})).error; }
+window.BULUT = {degisti:() => { if (kisi && oku().kisi === kisi) sonra(4000); canli(); }, birlestir, esitle, kisi:() => kisi, rpc, sayfali, tablo:async f => hataysa(await f(sb)), gir, acik:ACIK};
 
 /* ---- giriş ---- */
 function ciz(eposta) {
   const k = $('hesap'); k.hidden = false;
-  if (!eposta) { k.replaceChildren(el('button', {type:'button', className:'ana ikinci', id:'girisB', textContent:'Google ile giriş yap', onclick:async () => { $('girisB').disabled = true; s.ad = $('adGir').value.trim() || s.ad; O.kaydet(); const r = await sb.auth.signInWithOAuth({provider:'google', options:{redirectTo:location.origin + location.pathname}}); if (r.error) { $('girisB').disabled = false; $('girisB').textContent = 'Giriş açılamadı, tekrar dene'; } }}), el('p', {className:'minik', textContent:'Giriş yaparsan kayıtların telefonun değişse de kalır.'})); return; }
+  if (!eposta) { k.replaceChildren(el('button', {type:'button', className:'ana ikinci', id:'girisB', textContent:'Google ile giriş yap', onclick:async () => { $('girisB').disabled = true; if (!await gir()) { $('girisB').disabled = false; $('girisB').textContent = 'Giriş açılamadı, tekrar dene'; } }}), el('p', {className:'minik', textContent:'Giriş yaparsan kayıtların telefonun değişse de kalır.'})); return; }
   k.replaceChildren(el('div', {className:'iki'}, el('b', {textContent:eposta, className:'eposta'}), el('button', {type:'button', className:'sade', textContent:'Çıkış yap', onclick:cikis})), el('p', {className:'minik', id:'hesapD', textContent:durum || 'Eşitleniyor'}));
 }
 async function cikis() {
@@ -94,12 +101,12 @@ async function cikis() {
   kisi = null; clearTimeout(saat); await sb.auth.signOut({scope:'local'}).catch(() => {}); localStorage.removeItem(META); O.yerineKoy(null);
 }
 async function ac() {
-  if (!/\.github\.io$|^localhost$/.test(location.hostname)) return;
+  if (!ACIK) return;
   await new Promise((ok, no) => { const e = el('script', {src:'supabase.js', onload:ok, onerror:no}); document.head.append(e); });
   sb = window.supabase.createClient(ADRES, ANAHTAR, {auth:{flowType:'pkce', detectSessionInUrl:true, persistSession:true, autoRefreshToken:true}});
   const {data} = await sb.auth.getSession(); const u = data.session && data.session.user;
   if (location.search.includes('code=') || location.search.includes('error=')) history.replaceState(null, '', location.pathname);
-  if (u) { kisi = u.id; ciz(u.email || 'Hesabım'); esitle(); }
+  if (u) { kisi = u.id; ciz(u.email || 'Hesabım'); canli(); window.OKUL.baglandi(); esitle(); }
   else { const r = await fetch(ADRES + '/auth/v1/settings', {headers:{apikey:ANAHTAR}}).then(q => q.json()).catch(() => null); if (r && r.external && r.external.google) ciz(null); }
   document.addEventListener('visibilitychange', () => { if (kisi) document.hidden ? (oku().kisi === kisi && !ayni(temiz(), oku().taban) && esitle()) : esitle(); }); addEventListener('online', () => esitle());
 }
