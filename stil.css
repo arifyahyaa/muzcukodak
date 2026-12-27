@@ -230,7 +230,7 @@ nav button{font-size:13px}
 #davet{position:absolute;z-index:30;left:50%;top:calc(env(safe-area-inset-top) + 112px);transform:translateX(-50%);width:max-content;max-width:88%;min-height:48px;padding:8px 20px;border:0;border-radius:24px;background:var(--sec);font-weight:700;box-shadow:0 6px 18px rgba(67,25,10,.28)}
 .kodG{display:grid;grid-template-columns:1fr auto;gap:10px}.kodG .ana{width:auto;padding:0 26px;min-height:50px}.kodG input{text-transform:uppercase;letter-spacing:.08em;min-width:0}.kodG input::placeholder{text-transform:none;letter-spacing:0}
 .kodK{background:#fff;border-radius:20px;padding:10px 14px;text-align:center}.kodK small{display:block}.kodK b{font-size:29px;letter-spacing:.16em;margin-right:-.16em;user-select:all;-webkit-user-select:all}
-#engel{background:var(--kart);border-radius:20px;padding:12px 14px;gap:10px}.solda{text-align:left}.cip.dar{flex:none;background:var(--sec)}.cip.yesil{background:var(--ana);color:#fff}a.ana{display:grid;place-items:center;text-decoration:none}
+#engel,#haber{background:var(--kart);border-radius:20px;padding:12px 14px;gap:10px}.solda{text-align:left}.cip.dar{flex:none;background:var(--sec)}.cip.yesil{background:var(--ana);color:#fff}a.ana{display:grid;place-items:center;text-decoration:none}
 .izinler{background:var(--sec);border-radius:20px;padding:14px}.izinler .iki{gap:12px}.izinler summary{min-height:44px;display:flex;align-items:center;font-weight:600;text-decoration:underline;text-underline-offset:3px}.izinler details[open]{display:grid;gap:10px}
 .uygL{display:grid;background:var(--kart);border-radius:20px;padding:4px 14px}.uygL label{display:flex;flex-direction:row;align-items:center;gap:12px;min-height:58px;font-weight:600;border-bottom:1px solid var(--ince)}.uygL label:last-child{border:0}.uygL img{border-radius:10px;flex:none}.uygL span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.uygL input{width:26px;height:26px;accent-color:var(--ana);flex:none}
 /* Kestirmeler kurulumu: her ekranda tek adım */
@@ -242,3 +242,4 @@ nav button{font-size:13px}
 #kesI input{width:100%;font-size:16px;user-select:all;-webkit-user-select:all}#kesI ul,#kesI ol{margin:0;padding-left:22px;display:grid;gap:8px}
 .kesM{width:min(190px,45%);margin:auto}
 .bag{min-height:44px;padding:0 4px;text-decoration:underline;text-underline-offset:3px}#kesI summary{min-height:44px;display:flex;align-items:center;font-weight:600}
+.adimL{margin:0;padding-left:22px;display:grid;gap:8px}

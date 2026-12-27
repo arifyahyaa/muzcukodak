@@ -62,7 +62,7 @@ const $ = id => document.getElementById(id);
 const hepsi = (s, f) => document.querySelectorAll(s).forEach(f);
 const ANAHTAR = 'maymun-v1';
 const bos = {ad:'', muz:0, hedef:3, hedefGun:'', haftaHedef:15, etiket:'ders', sure:25, ozel:0, cicek:'lale', seanslar:[], kus:null, aktif:null,
-  bahce:null, no:1, acik:[], aks:[], takili:[], yerler:['oda'], yer:'oda', sinavlar:[], sulanacak:null, kurk:'kahve', goz:'kahve', hali:'yesil', rabia:0, kirpik:false, okul:{aktif:null, sahip:[], dolap:[]}, odaAcik:[], esya:[], koy:{duvar:[], perde:null, dolap:null, yer:null}, bv:0, album:[], bahceAy:''};
+  bahce:null, no:1, acik:[], aks:[], takili:[], yerler:['oda'], yer:'oda', sinavlar:[], sulanacak:null, kurk:'kahve', goz:'kahve', hali:'yesil', rabia:0, kirpik:false, okul:{aktif:null, sahip:[], dolap:[]}, odaAcik:[], esya:[], koy:{duvar:[], perde:null, dolap:null, yer:null}, bv:0, album:[], bahceAy:'', kes:[]};
 let s = {...bos};
 try { s = {...bos, ...JSON.parse(localStorage.getItem(ANAHTAR) || '{}')}; } catch (e) {}
 delete s.deneme; // eski sürümün deneme modu

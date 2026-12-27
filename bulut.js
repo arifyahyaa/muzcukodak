@@ -106,7 +106,7 @@ function ciz(eposta) {
 async function cikis() {
   await esitle(); const bekleyen = oku().kisi !== kisi || !ayni(temiz(), oku().taban);
   if (await soru('Çıkış yapılsın mı?', bekleyen ? 'Son değişiklikler hesabına gönderilemedi. Çıkarsan kaybolur.' : 'Kayıtların hesabında kalır, bu telefondan silinir. Tekrar girince geri gelir.', [['kal','Vazgeç'], ['cik','Çıkış yap']]) !== 'cik') return;
-  kisi = null; clearTimeout(saat); await sb.auth.signOut({scope:'local'}).catch(() => {}); localStorage.removeItem(META); O.yerineKoy(null);
+  await window.HABER.cikis(); kisi = null; clearTimeout(saat); await sb.auth.signOut({scope:'local'}).catch(() => {}); localStorage.removeItem(META); O.yerineKoy(null);
 }
 async function ac() {
   if (!ACIK) return; if (uygulamayaDon()) return;
@@ -114,7 +114,7 @@ async function ac() {
   sb = window.supabase.createClient(ADRES, ANAHTAR, {auth:{flowType:'pkce', detectSessionInUrl:true, persistSession:true, autoRefreshToken:true}});
   const {data} = await sb.auth.getSession(); const u = data.session && data.session.user;
   if (location.search.includes('code=') || location.search.includes('error=')) history.replaceState(null, '', location.pathname);
-  if (u) { kisi = u.id; ciz(u.email || 'Hesabım'); canli(); window.OKUL.baglandi(); esitle(); }
+  if (u) { kisi = u.id; ciz(u.email || 'Hesabım'); canli(); window.OKUL.baglandi(); window.HABER.baglandi(); esitle(); }
   else { const r = await fetch(ADRES + '/auth/v1/settings', {headers:{apikey:ANAHTAR}}).then(q => q.json()).catch(() => null); if (r && r.external && r.external.google) ciz(null); }
   document.addEventListener('visibilitychange', () => { if (kisi) document.hidden ? (oku().kisi === kisi && !ayni(temiz(), oku().taban) && esitle()) : esitle(); }); addEventListener('online', () => esitle());
 }

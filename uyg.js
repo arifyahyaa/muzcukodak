@@ -18,7 +18,7 @@ window.UYG = {
   dondu() { if (document.getElementById('engelD').open) cizD(); cizA(); },
   ciz:() => cizA(),
   geri() { const d = [...document.querySelectorAll('dialog[open]')].pop(); if (d) { if (d.id !== 'hesapS') d.close(); return true; } const {s, git} = O(); if (s.aktif || s.okul.aktif || document.querySelector('[data-git=oda]').getAttribute('aria-current')) return false; git('oda'); return true; },
-  kur() { cizA(); document.getElementById('engelKapat').onclick = () => document.getElementById('engelD').close(); if (T) { document.getElementById('engelD').addEventListener('close', cizA); this.degisti(); } }
+  kur() { if (elma) window.KESTIRME.isle(); cizA(); document.getElementById('engelKapat').onclick = () => document.getElementById('engelD').close(); if (T) { document.getElementById('engelD').addEventListener('close', cizA); this.degisti(); } }
 };
 // Engel ekranında kendi maymunun görünsün
 const resim = () => O().poziAl('calis-bak').then(u => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = u; })).then(i => { const c = document.createElement('canvas'); c.width = 560; c.height = 672; c.getContext('2d').drawImage(i, 0, 0, 560, 672); T.resim(c.toDataURL('image/png').split(',')[1]); }).catch(() => {});

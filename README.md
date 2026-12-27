@@ -27,3 +27,7 @@ Kayıtlar tarayıcıda durur, Google ile giriş yapılınca hesaba da gider (`bu
 ## iPhone ve iPad
 
 Kestirmeler uygulaması, seçilen uygulama açılınca `nobet` işlevine kişinin koduyla sorar; seans sürüyorsa `bekle.html` açılır. Veritabanı tarafı `supabase/3-nobet.sql`. Kurulumu `kestirme.js` adım adım yaptırır.
+
+## Bildirimler
+
+`supabase/4-bildirim.sql` on saniyede bir bakar ve haberi Web Push ile gönderir; imza anahtarını veritabanı kendisi üretir. Bildirim boş gider, yazısını `sw.js` cihaza özel kodla sorar. Ayarı `haber.js`. iPhone ve iPad'de yalnızca ana ekrana eklenen uygulamada çalışır.
