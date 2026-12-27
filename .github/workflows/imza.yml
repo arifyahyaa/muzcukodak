@@ -1,0 +1,19 @@
+name: Kestirmeyi imzala
+on: { push: { branches: [imza-deneme] } }
+permissions: { contents: read }
+jobs:
+  imza:
+    strategy: { fail-fast: false, matrix: { os: [macos-15, macos-14, macos-26] } }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sw_vers
+          python3 kestirme/yap.py ham.shortcut
+          plutil -lint ham.shortcut
+          shortcuts sign --mode anyone --input ham.shortcut --output "Maymun nobeti.shortcut"; echo "cikis $?"
+          ls -l; head -c 4 "Maymun nobeti.shortcut" | xxd
+          test -s "Maymun nobeti.shortcut"
+      - uses: actions/upload-artifact@v4
+        with: { name: "kestirme-${{ matrix.os }}", path: "Maymun nobeti.shortcut" }
