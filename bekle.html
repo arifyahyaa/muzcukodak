@@ -46,6 +46,8 @@ async function bak() {
   try {
     const r = await fetch(URLK, {method:'POST', cache:'no-store', headers:{apikey:ANAHTAR, 'content-type':'application/json'}, body:JSON.stringify({p_kod:kod})}); if (!r.ok) throw 0; const v = await r.json();
     if (!v || !(v.kalan > 0)) { son = 0; if (cizili === null) maymun('', ''); return yaz('Seans yok', 'Uygulamana geri dönebilirsin.'); }
+    let dene = false; try { dene = Date.now() - localStorage.getItem('muzcuk-dene') < 125000; if (dene) localStorage.setItem('muzcuk-kestirme', '1'); } catch (e) {}
+    if (dene) { maymun(v.kurk || '', v.ek || ''); $('don').textContent = 'Muzcuk Odak’a dön'; yaz('Oldu!', 'Seans sürerken bu uygulamaların yerine maymun gelecek.'); $('don').hidden = false; return; }
     son = Date.now() + v.kalan * 1000; maymun(v.kurk || '', v.ek || ''); yaz('Seans sürüyor', burada() ? v.ad + ' seni bekliyor.' : v.ad + ' seni bekliyor. Muzcuk Odak’a dön.', true); tik();
   } catch (e) { if (!son) { maymun('', ''); yaz('Bağlanamadı', 'İnternetini kontrol et.'); } }
 }

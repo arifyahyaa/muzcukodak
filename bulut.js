@@ -85,6 +85,8 @@ const rpc = async (f, a) => hataysa(await sb.rpc(f, a));
 const sayfali = async (f, a) => { let l = []; for (let i = 0; i < 20; i++) { const q = hataysa(await sb.rpc(f, a).range(i * 1000, i * 1000 + 999)); l = l.concat(q); if (q.length < 1000) break; } return l; };
 let canliSon = null; // şu an çalışıyor mu: odadakiler maymununu masada görür
 function canli() { const a = s.aktif || s.okul.aktif, son = a ? a.son : 0; if (!kisi || son === canliSon) return; canliSon = son; (son ? sb.from('canli').upsert({kisi, son:new Date(son).toISOString()}) : sb.from('canli').delete().eq('kisi', kisi)).then(r => { if (r.error) canliSon = null; }); }
+// Kurulum denemesi: iki dakikalığına seans sürüyormuş gibi görünür. Gerçek seans varsa dokunmaz.
+async function dene(ac) { if (s.aktif || s.okul.aktif) return true; if (!ac) { canliSon = -1; canli(); return true; } canliSon = -1; const r = await sb.from('canli').upsert({kisi, son:new Date(Date.now() + 120000).toISOString()}); return !r.error; }
 const ACIK = /\.github\.io$|^localhost$/.test(location.hostname);
 async function gir() { s.ad = $('adGir').value.trim() || s.ad; O.kaydet(); if (!sb) return false; const uyg = window.UYG && window.UYG.var, r = await sb.auth.signInWithOAuth({provider:'google', options:{redirectTo:location.origin + location.pathname, skipBrowserRedirect:!!uyg}}); if (r.error) return false; if (uyg) { window.UYG.tarayici(r.data.url); setTimeout(() => { const b = $('girisB'); if (b) b.disabled = false; }, 2000); } else try { localStorage.setItem('muzcuk-giris', Date.now()); } catch (e) {} return true; }
 // Google, uygulamanın içinde girişe izin vermiyor: giriş tarayıcıda yapılır, kod uygulamaya döner. Kod tek kullanımlıktır, yalnızca girişi başlatan uygulamada işe yarar.
@@ -93,7 +95,7 @@ function uygulamayaDon() {
   const k = new URLSearchParams(location.search).get('code'); if (!k || Date.now() - t < 15 * 60000) return false; history.replaceState(null, '', location.pathname); const u = 'muzcuk://giris?code=' + encodeURIComponent(k), d = $('hesapS');
   $('hesapSI').replaceChildren(el('h2', {className:'b2 orta', textContent:'Giriş tamam'}), el('p', {className:'orta sonuk', textContent:'Şimdi uygulamaya dönelim.'}), el('a', {className:'ana', href:u, textContent:'Uygulamaya dön'}), el('button', {type:'button', className:'sade', textContent:'Tarayıcıda kal', onclick:() => d.close()})); d.showModal(); setTimeout(() => { location.href = u; }, 700); return true;
 }
-window.BULUT = {degisti:() => { if (kisi && oku().kisi === kisi) sonra(4000); canli(); }, birlestir, esitle, kisi:() => kisi, rpc, sayfali, tablo:async f => hataysa(await f(sb)), gir, acik:ACIK, adres:ADRES, anahtar:ANAHTAR};
+window.BULUT = {degisti:() => { if (kisi && oku().kisi === kisi) sonra(4000); canli(); }, birlestir, esitle, kisi:() => kisi, rpc, sayfali, tablo:async f => hataysa(await f(sb)), gir, acik:ACIK, dene, adres:ADRES, anahtar:ANAHTAR};
 
 /* ---- giriş ---- */
 function ciz(eposta) {

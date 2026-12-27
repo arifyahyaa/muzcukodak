@@ -26,4 +26,4 @@ Kayıtlar tarayıcıda durur, Google ile giriş yapılınca hesaba da gider (`bu
 
 ## iPhone ve iPad
 
-Kestirmeler uygulaması, seçilen uygulama açılınca `nobet` işlevine kişinin koduyla sorar; seans sürüyorsa `bekle.html` açılır. Veritabanı tarafı `supabase/3-nobet.sql`. Kurulum adımları uygulamanın ayarlarında yazar.
+Kestirmeler uygulaması, seçilen uygulama açılınca `nobet` işlevine kişinin koduyla sorar; seans sürüyorsa `bekle.html` açılır. Veritabanı tarafı `supabase/3-nobet.sql`. Kurulumu `kestirme.js` adım adım yaptırır.
